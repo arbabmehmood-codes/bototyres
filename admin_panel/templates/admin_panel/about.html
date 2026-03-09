@@ -1,0 +1,202 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}About Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-info-circle"></i> About Management</h2>
+</div>
+
+<!-- CEO Vision Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h2><i class="fas fa-user-tie"></i> CEO Vision</h2>
+        <a href="{% url 'admin_panel:add_ceo_vision' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add CEO Vision
+        </a>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Image</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vision in ceo_visions %}
+                <tr>
+                    <td>{{ vision.title }}</td>
+                    <td>
+                        {% if vision.image %}
+                        <img src="{{ vision.image.url }}" alt="{{ vision.title }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                        {% else %}
+                        <div style="width: 50px; height: 50px; background: #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-image" style="color: #94a3b8;"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if vision.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ vision.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_ceo_vision' vision.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_ceo_vision' vision.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No CEO vision found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Team Members Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h2><i class="fas fa-users"></i> Team Members</h2>
+        <a href="{% url 'admin_panel:add_team_member' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Team Member
+        </a>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Position</th>
+                    <th>Image</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in team_members %}
+                <tr>
+                    <td>{{ member.name }}</td>
+                    <td>{{ member.position }}</td>
+                    <td>
+                        {% if member.image %}
+                        <img src="{{ member.image.url }}" alt="{{ member.name }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                        {% else %}
+                        <div style="width: 50px; height: 50px; background: #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-image" style="color: #94a3b8;"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>{{ member.order }}</td>
+                    <td>
+                        {% if member.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_team_member' member.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_team_member' member.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No team members found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Welfare Associations Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h2><i class="fas fa-hand-holding-heart"></i> Welfare Associations</h2>
+        <a href="{% url 'admin_panel:add_welfare_association' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Welfare Association
+        </a>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Image</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for welfare in welfare_associations %}
+                <tr>
+                    <td>{{ welfare.name }}</td>
+                    <td>
+                        {% if welfare.image %}
+                        <img src="{{ welfare.image.url }}" alt="{{ welfare.name }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                        {% else %}
+                        <div style="width: 50px; height: 50px; background: #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-image" style="color: #94a3b8;"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>{{ welfare.order }}</td>
+                    <td>
+                        {% if welfare.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_welfare_association' welfare.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_welfare_association' welfare.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No welfare associations found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

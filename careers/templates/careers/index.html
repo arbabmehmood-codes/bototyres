@@ -1,0 +1,209 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Careers - The Tyre Experts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'careers/css/careers.css' %}">
+<link rel="stylesheet" href="{% static 'careers/css/careers-redesign.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="careers-hero">
+    <div class="careers-hero-content">
+        <h1>Join Our Team</h1>
+        <p>Build your career with The Tyre Experts - Where passion meets opportunity</p>
+    </div>
+</section>
+
+<!-- Jobs Section -->
+<section class="jobs-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Open Positions</h2>
+            <div class="section-divider"></div>
+            <p>Explore exciting career opportunities with us</p>
+        </div>
+
+        {% if jobs %}
+            <div class="jobs-grid">
+                {% for job in jobs %}
+                    <div class="job-card">
+                        <div class="job-header">
+                            <h3 class="job-title">{{ job.title }}</h3>
+                            <div class="job-meta">
+                                <span class="job-meta-item">
+                                    <span>📍</span> {{ job.location }}
+                                </span>
+                                <span class="job-meta-item">
+                                    <span>🏢</span> {{ job.department }}
+                                </span>
+                                {% if job.salary_range %}
+                                <span class="job-meta-item">
+                                    <span>💰</span> {{ job.salary_range }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <p class="job-description">{{ job.description|truncatewords:30 }}</p>
+                        <div class="job-footer">
+                            <span class="job-type-badge">{{ job.get_job_type_display }}</span>
+                            <a href="{% url 'careers:job_detail' job.id %}" class="apply-btn">Apply Now</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <div class="pagination">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1">&laquo; First</a>
+                        <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                    {% endif %}
+
+                    <span class="current">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="no-jobs">
+                <h3>No Open Positions at the Moment</h3>
+                <p>We don't have any open positions right now, but we're always looking for talented individuals. Please check back later or send us your resume for future opportunities.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- CV Submission Section -->
+<section class="cv-submission-section">
+    <div class="container">
+        <div class="cv-form-container">
+            <h3>Submit Your CV</h3>
+            <p>Don't see a position that matches your skills? Submit your CV and we'll keep you in mind for future opportunities!</p>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="submit_cv" value="1">
+                
+                {% if cv_form.non_field_errors %}
+                    <div class="cv-form-errors">
+                        {{ cv_form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="cv-form-grid">
+                    <div class="cv-form-group">
+                        <label for="{{ cv_form.first_name.id_for_label }}">
+                            First Name <span class="required">*</span>
+                        </label>
+                        {{ cv_form.first_name }}
+                        {% if cv_form.first_name.errors %}
+                            <div class="cv-form-errors" style="margin-top: 0.5rem;">
+                                {{ cv_form.first_name.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="cv-form-group">
+                        <label for="{{ cv_form.last_name.id_for_label }}">
+                            Last Name <span class="required">*</span>
+                        </label>
+                        {{ cv_form.last_name }}
+                        {% if cv_form.last_name.errors %}
+                            <div class="cv-form-errors" style="margin-top: 0.5rem;">
+                                {{ cv_form.last_name.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="cv-form-group">
+                        <label for="{{ cv_form.email.id_for_label }}">
+                            Email Address <span class="required">*</span>
+                        </label>
+                        {{ cv_form.email }}
+                        {% if cv_form.email.errors %}
+                            <div class="cv-form-errors" style="margin-top: 0.5rem;">
+                                {{ cv_form.email.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="cv-form-group">
+                        <label for="{{ cv_form.phone.id_for_label }}">
+                            Phone Number <span class="required">*</span>
+                        </label>
+                        {{ cv_form.phone }}
+                        {% if cv_form.phone.errors %}
+                            <div class="cv-form-errors" style="margin-top: 0.5rem;">
+                                {{ cv_form.phone.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="cv-form-group full-width">
+                        <label for="{{ cv_form.department.id_for_label }}">
+                            Department <span class="required">*</span>
+                        </label>
+                        {{ cv_form.department }}
+                        {% if cv_form.department.errors %}
+                            <div class="cv-form-errors" style="margin-top: 0.5rem;">
+                                {{ cv_form.department.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="cv-form-group full-width">
+                        <label for="{{ cv_form.address.id_for_label }}">
+                            Address
+                        </label>
+                        {{ cv_form.address }}
+                        {% if cv_form.address.errors %}
+                            <div class="cv-form-errors" style="margin-top: 0.5rem;">
+                                {{ cv_form.address.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="cv-form-group full-width">
+                        <label for="{{ cv_form.cv.id_for_label }}">
+                            Upload CV <span class="required">*</span>
+                        </label>
+                        <div class="cv-file-input-wrapper">
+                            <label class="cv-file-input-label">
+                                {{ cv_form.cv }}
+                                <div class="cv-file-input-text">
+                                    <strong>Click to upload</strong> or drag and drop<br>
+                                    PDF or Word document (Max 5MB)
+                                </div>
+                            </label>
+                        </div>
+                        {% if cv_form.cv.errors %}
+                            <div class="cv-form-errors" style="margin-top: 0.5rem;">
+                                {{ cv_form.cv.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="cv-submit-btn">Submit CV</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

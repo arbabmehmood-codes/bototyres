@@ -1,0 +1,85 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+{% endblock %}
+
+{% block after_field_sets %}
+    {# Inject map widget after the Location Selection fieldset #}
+    <script>
+        (function() {
+            function initMapWidget() {
+                // Find the Location Selection fieldset
+                const locationFieldset = document.querySelector('fieldset.map-location-section');
+                if (!locationFieldset) {
+                    return;
+                }
+                
+                // Find the latitude and longitude input fields
+                const latInput = document.getElementById('id_latitude');
+                const lngInput = document.getElementById('id_longitude');
+                
+                if (!latInput || !lngInput) {
+                    return;
+                }
+                
+                // Check if map widget already exists
+                if (document.getElementById('admin-map-container')) {
+                    return;
+                }
+                
+                // Create map widget container
+                const mapContainer = document.createElement('div');
+                mapContainer.className = 'map-location-widget-container';
+                mapContainer.style.marginTop = '20px';
+                mapContainer.innerHTML = `
+                    <div class="map-search-container">
+                        <div class="search-box-wrapper">
+                            <input 
+                                type="text" 
+                                id="location-search-admin" 
+                                class="location-search-input" 
+                                placeholder="Search for a city or location in Pakistan (e.g., Lahore, Karachi, Islamabad)..."
+                                autocomplete="off"
+                            />
+                            <button type="button" class="search-btn" id="search-btn-admin">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                        <div id="search-results-admin" class="search-results"></div>
+                    </div>
+                    
+                    <div class="map-wrapper">
+                        <div id="admin-map-container" class="admin-map"></div>
+                        <div class="map-instructions">
+                            <p><i class="fas fa-info-circle"></i> Click on the map to set location coordinates</p>
+                        </div>
+                    </div>
+                `;
+                
+                // Insert map widget after the fieldset
+                locationFieldset.parentNode.insertBefore(mapContainer, locationFieldset.nextSibling);
+                
+                // Wait for Leaflet to be available
+                function checkLeaflet() {
+                    if (typeof L !== 'undefined' && typeof initializeAdminMapWidget === 'function') {
+                        initializeAdminMapWidget('admin', latInput, lngInput);
+                    } else {
+                        setTimeout(checkLeaflet, 100);
+                    }
+                }
+                checkLeaflet();
+            }
+            
+            // Initialize when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initMapWidget);
+            } else {
+                initMapWidget();
+            }
+        })();
+    </script>
+{% endblock %}
+

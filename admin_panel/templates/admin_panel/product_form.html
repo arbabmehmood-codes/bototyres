@@ -1,0 +1,759 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-edit"></i> {{ title }}</h2>
+    <a href="{% url 'admin_panel:products' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="content-card">
+    <form method="post" enctype="multipart/form-data" id="productForm">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+        
+        <!-- Basic Information Section -->
+        <div class="form-section">
+            <div class="section-header">
+                <h3><i class="fas fa-info-circle"></i> Basic Information</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="{{ form.brand.id_for_label }}">
+                        {{ form.brand.label }}
+                        <span class="required">*</span>
+                    </label>
+                    {{ form.brand }}
+                    {% if form.brand.help_text %}
+                    <small class="form-text">{{ form.brand.help_text }}</small>
+                    {% endif %}
+                    {% if form.brand.errors %}
+                    <div class="alert alert-danger">{{ form.brand.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.width.id_for_label }}">
+                        {{ form.width.label }}
+                        <span class="required">*</span>
+                    </label>
+                    {{ form.width }}
+                    {% if form.width.help_text %}
+                    <small class="form-text">{{ form.width.help_text }}</small>
+                    {% endif %}
+                    {% if form.width.errors %}
+                    <div class="alert alert-danger">{{ form.width.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.aspect_ratio.id_for_label }}">
+                        {{ form.aspect_ratio.label }}
+                        <span class="required">*</span>
+                    </label>
+                    {{ form.aspect_ratio }}
+                    {% if form.aspect_ratio.help_text %}
+                    <small class="form-text">{{ form.aspect_ratio.help_text }}</small>
+                    {% endif %}
+                    {% if form.aspect_ratio.errors %}
+                    <div class="alert alert-danger">{{ form.aspect_ratio.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.rim_diameter.id_for_label }}">
+                        {{ form.rim_diameter.label }}
+                        <span class="required">*</span>
+                    </label>
+                    {{ form.rim_diameter }}
+                    {% if form.rim_diameter.help_text %}
+                    <small class="form-text">{{ form.rim_diameter.help_text }}</small>
+                    {% endif %}
+                    {% if form.rim_diameter.errors %}
+                    <div class="alert alert-danger">{{ form.rim_diameter.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.short_description.id_for_label }}">
+                        {{ form.short_description.label }}
+                    </label>
+                    {{ form.short_description }}
+                    {% if form.short_description.help_text %}
+                    <small class="form-text">{{ form.short_description.help_text }}</small>
+                    {% endif %}
+                    {% if form.short_description.errors %}
+                    <div class="alert alert-danger">{{ form.short_description.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="{{ form.full_description.id_for_label }}">
+                        {{ form.full_description.label }}
+                    </label>
+                    {{ form.full_description }}
+                    {% if form.full_description.help_text %}
+                    <small class="form-text">{{ form.full_description.help_text }}</small>
+                    {% endif %}
+                    {% if form.full_description.errors %}
+                    <div class="alert alert-danger">{{ form.full_description.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="{{ form.main_image.id_for_label }}">
+                        {{ form.main_image.label }}
+                        <span class="required">*</span>
+                    </label>
+                    {{ form.main_image }}
+                    {% if product and product.main_image %}
+                    <div class="image-preview" style="margin-top: 10px;">
+                        <img src="{{ product.main_image.url }}" alt="Current image" style="max-width: 200px; max-height: 200px; border-radius: 8px; border: 2px solid #e2e8f0;">
+                        <p style="color: var(--secondary-color); font-size: 13px; margin-top: 5px;">Current image</p>
+                    </div>
+                    {% endif %}
+                    {% if form.main_image.help_text %}
+                    <small class="form-text">{{ form.main_image.help_text }}</small>
+                    {% endif %}
+                    {% if form.main_image.errors %}
+                    <div class="alert alert-danger">{{ form.main_image.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pricing Section -->
+        <div class="form-section">
+            <div class="section-header">
+                <h3><i class="fas fa-dollar-sign"></i> Pricing Information</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.list_price.id_for_label }}">
+                        {{ form.list_price.label }}
+                        <span class="required">*</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">₨</span>
+                        {{ form.list_price }}
+                    </div>
+                    {% if form.list_price.help_text %}
+                    <small class="form-text">{{ form.list_price.help_text }}</small>
+                    {% endif %}
+                    {% if form.list_price.errors %}
+                    <div class="alert alert-danger">{{ form.list_price.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.sale_price.id_for_label }}">
+                        {{ form.sale_price.label }}
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">₨</span>
+                        {{ form.sale_price }}
+                    </div>
+                    {% if form.sale_price.help_text %}
+                    <small class="form-text">{{ form.sale_price.help_text }}</small>
+                    {% endif %}
+                    {% if form.sale_price.errors %}
+                    <div class="alert alert-danger">{{ form.sale_price.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_on_sale }}
+                        <span>{{ form.is_on_sale.label }}</span>
+                    </label>
+                    {% if form.is_on_sale.help_text %}
+                    <small class="form-text">{{ form.is_on_sale.help_text }}</small>
+                    {% endif %}
+                    {% if form.is_on_sale.errors %}
+                    <div class="alert alert-danger">{{ form.is_on_sale.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.fitting_price.id_for_label }}">
+                        {{ form.fitting_price.label }}
+                        <span class="required">*</span>
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">₨</span>
+                        {{ form.fitting_price }}
+                    </div>
+                    {% if form.fitting_price.help_text %}
+                    <small class="form-text">{{ form.fitting_price.help_text }}</small>
+                    {% endif %}
+                    {% if form.fitting_price.errors %}
+                    <div class="alert alert-danger">{{ form.fitting_price.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="subsection-header">
+                <h4><i class="fas fa-layer-group"></i> Bulk Pricing (Optional)</h4>
+                <p class="subsection-note">Leave blank to use base price × quantity</p>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.price_2_tyres.id_for_label }}">
+                        {{ form.price_2_tyres.label }}
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">₨</span>
+                        {{ form.price_2_tyres }}
+                    </div>
+                    {% if form.price_2_tyres.errors %}
+                    <div class="alert alert-danger">{{ form.price_2_tyres.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.price_3_tyres.id_for_label }}">
+                        {{ form.price_3_tyres.label }}
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">₨</span>
+                        {{ form.price_3_tyres }}
+                    </div>
+                    {% if form.price_3_tyres.errors %}
+                    <div class="alert alert-danger">{{ form.price_3_tyres.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.price_4_tyres.id_for_label }}">
+                        {{ form.price_4_tyres.label }}
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">₨</span>
+                        {{ form.price_4_tyres }}
+                    </div>
+                    {% if form.price_4_tyres.errors %}
+                    <div class="alert alert-danger">{{ form.price_4_tyres.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.price_5_plus_tyres_per_tyre.id_for_label }}">
+                        {{ form.price_5_plus_tyres_per_tyre.label }}
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">₨</span>
+                        {{ form.price_5_plus_tyres_per_tyre }}
+                    </div>
+                    {% if form.price_5_plus_tyres_per_tyre.errors %}
+                    <div class="alert alert-danger">{{ form.price_5_plus_tyres_per_tyre.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="subsection-header">
+                <h4><i class="fas fa-tags"></i> Sale Bulk Pricing (Optional)</h4>
+                <p class="subsection-note">Leave blank to use sale price × quantity</p>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.sale_price_2_tyres.id_for_label }}">
+                        {{ form.sale_price_2_tyres.label }}
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">₨</span>
+                        {{ form.sale_price_2_tyres }}
+                    </div>
+                    {% if form.sale_price_2_tyres.errors %}
+                    <div class="alert alert-danger">{{ form.sale_price_2_tyres.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.sale_price_3_tyres.id_for_label }}">
+                        {{ form.sale_price_3_tyres.label }}
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">₨</span>
+                        {{ form.sale_price_3_tyres }}
+                    </div>
+                    {% if form.sale_price_3_tyres.errors %}
+                    <div class="alert alert-danger">{{ form.sale_price_3_tyres.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.sale_price_4_tyres.id_for_label }}">
+                        {{ form.sale_price_4_tyres.label }}
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">₨</span>
+                        {{ form.sale_price_4_tyres }}
+                    </div>
+                    {% if form.sale_price_4_tyres.errors %}
+                    <div class="alert alert-danger">{{ form.sale_price_4_tyres.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.sale_price_5_plus_tyres_per_tyre.id_for_label }}">
+                        {{ form.sale_price_5_plus_tyres_per_tyre.label }}
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text">₨</span>
+                        {{ form.sale_price_5_plus_tyres_per_tyre }}
+                    </div>
+                    {% if form.sale_price_5_plus_tyres_per_tyre.errors %}
+                    <div class="alert alert-danger">{{ form.sale_price_5_plus_tyres_per_tyre.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stock Information Section -->
+        <div class="form-section">
+            <div class="section-header">
+                <h3><i class="fas fa-warehouse"></i> Stock Information</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.stock_quantity.id_for_label }}">
+                        {{ form.stock_quantity.label }}
+                        <span class="required">*</span>
+                    </label>
+                    {{ form.stock_quantity }}
+                    {% if form.stock_quantity.help_text %}
+                    <small class="form-text">{{ form.stock_quantity.help_text }}</small>
+                    {% endif %}
+                    {% if form.stock_quantity.errors %}
+                    <div class="alert alert-danger">{{ form.stock_quantity.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.low_stock_threshold.id_for_label }}">
+                        {{ form.low_stock_threshold.label }}
+                        <span class="required">*</span>
+                    </label>
+                    {{ form.low_stock_threshold }}
+                    {% if form.low_stock_threshold.help_text %}
+                    <small class="form-text">{{ form.low_stock_threshold.help_text }}</small>
+                    {% endif %}
+                    {% if form.low_stock_threshold.errors %}
+                    <div class="alert alert-danger">{{ form.low_stock_threshold.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_in_stock }}
+                        <span>{{ form.is_in_stock.label }}</span>
+                    </label>
+                    {% if form.is_in_stock.help_text %}
+                    <small class="form-text">{{ form.is_in_stock.help_text }}</small>
+                    {% endif %}
+                    {% if form.is_in_stock.errors %}
+                    <div class="alert alert-danger">{{ form.is_in_stock.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tyre Characteristics Section -->
+        <div class="form-section">
+            <div class="section-header">
+                <h3><i class="fas fa-cog"></i> Tyre Characteristics</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_run_flat }}
+                        <span>{{ form.is_run_flat.label }}</span>
+                    </label>
+                    {% if form.is_run_flat.help_text %}
+                    <small class="form-text">{{ form.is_run_flat.help_text }}</small>
+                    {% endif %}
+                    {% if form.is_run_flat.errors %}
+                    <div class="alert alert-danger">{{ form.is_run_flat.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_eco }}
+                        <span>{{ form.is_eco.label }}</span>
+                    </label>
+                    {% if form.is_eco.help_text %}
+                    <small class="form-text">{{ form.is_eco.help_text }}</small>
+                    {% endif %}
+                    {% if form.is_eco.errors %}
+                    <div class="alert alert-danger">{{ form.is_eco.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_sport }}
+                        <span>{{ form.is_sport.label }}</span>
+                    </label>
+                    {% if form.is_sport.help_text %}
+                    <small class="form-text">{{ form.is_sport.help_text }}</small>
+                    {% endif %}
+                    {% if form.is_sport.errors %}
+                    <div class="alert alert-danger">{{ form.is_sport.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.fuel_efficiency.id_for_label }}">
+                        {{ form.fuel_efficiency.label }}
+                    </label>
+                    {{ form.fuel_efficiency }}
+                    {% if form.fuel_efficiency.help_text %}
+                    <small class="form-text">{{ form.fuel_efficiency.help_text }}</small>
+                    {% endif %}
+                    {% if form.fuel_efficiency.errors %}
+                    <div class="alert alert-danger">{{ form.fuel_efficiency.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.wet_grip.id_for_label }}">
+                        {{ form.wet_grip.label }}
+                    </label>
+                    {{ form.wet_grip }}
+                    {% if form.wet_grip.help_text %}
+                    <small class="form-text">{{ form.wet_grip.help_text }}</small>
+                    {% endif %}
+                    {% if form.wet_grip.errors %}
+                    <div class="alert alert-danger">{{ form.wet_grip.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.noise_db.id_for_label }}">
+                        {{ form.noise_db.label }}
+                    </label>
+                    {{ form.noise_db }}
+                    {% if form.noise_db.help_text %}
+                    <small class="form-text">{{ form.noise_db.help_text }}</small>
+                    {% endif %}
+                    {% if form.noise_db.errors %}
+                    <div class="alert alert-danger">{{ form.noise_db.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Status & Visibility Section -->
+        <div class="form-section">
+            <div class="section-header">
+                <h3><i class="fas fa-eye"></i> Status & Visibility</h3>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_featured }}
+                        <span>{{ form.is_featured.label }}</span>
+                    </label>
+                    {% if form.is_featured.help_text %}
+                    <small class="form-text">{{ form.is_featured.help_text }}</small>
+                    {% endif %}
+                    {% if form.is_featured.errors %}
+                    <div class="alert alert-danger">{{ form.is_featured.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_bestseller }}
+                        <span>{{ form.is_bestseller.label }}</span>
+                    </label>
+                    {% if form.is_bestseller.help_text %}
+                    <small class="form-text">{{ form.is_bestseller.help_text }}</small>
+                    {% endif %}
+                    {% if form.is_bestseller.errors %}
+                    <div class="alert alert-danger">{{ form.is_bestseller.errors }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_active }}
+                        <span>{{ form.is_active.label }}</span>
+                    </label>
+                    {% if form.is_active.help_text %}
+                    <small class="form-text">{{ form.is_active.help_text }}</small>
+                    {% endif %}
+                    {% if form.is_active.errors %}
+                    <div class="alert alert-danger">{{ form.is_active.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save Product
+            </button>
+            <a href="{% url 'admin_panel:products' %}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+.form-section {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.section-header {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.section-header h3 {
+    margin: 0;
+    color: var(--dark-color);
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-header h3 i {
+    color: var(--primary-color);
+}
+
+.subsection-header {
+    margin: 25px 0 15px 0;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.subsection-header h4 {
+    margin: 0 0 5px 0;
+    color: var(--dark-color);
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.subsection-header h4 i {
+    color: var(--secondary-color);
+    font-size: 14px;
+}
+
+.subsection-note {
+    margin: 0;
+    color: var(--secondary-color);
+    font-size: 13px;
+    font-style: italic;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--dark-color);
+    font-size: 14px;
+}
+
+.form-group label .required {
+    color: var(--danger-color);
+    margin-left: 3px;
+}
+
+.checkbox-label {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 12px;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.checkbox-label:hover {
+    border-color: var(--primary-color);
+    background: #fffbf0;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    margin: 0;
+}
+
+.checkbox-label span {
+    font-weight: 500;
+    color: var(--dark-color);
+    user-select: none;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: all 0.3s;
+    font-family: inherit;
+    background: white;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(255, 165, 0, 0.1);
+}
+
+.form-control[type="file"] {
+    padding: 8px;
+    cursor: pointer;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+select.form-control {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px;
+    appearance: none;
+    cursor: pointer;
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+}
+
+.input-group-text {
+    padding: 12px 12px 12px 16px;
+    background: #f1f5f9;
+    border: 2px solid #e2e8f0;
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    color: var(--dark-color);
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.input-group .form-control {
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+}
+
+.input-group .form-control:focus {
+    border-left: 2px solid var(--primary-color);
+}
+
+.form-text {
+    display: block;
+    margin-top: 6px;
+    color: var(--secondary-color);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.alert {
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.alert-danger {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.image-preview {
+    margin-top: 10px;
+}
+
+.image-preview img {
+    max-width: 200px;
+    max-height: 200px;
+    border-radius: 8px;
+    border: 2px solid #e2e8f0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 2px solid #e2e8f0;
+}
+
+.form-actions .btn {
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-section {
+        padding: 20px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .form-actions .btn {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}About Us - The Tyre Experts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'about/css/about.css' %}">
+<link rel="stylesheet" href="{% static 'about/css/about-redesign.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="about-hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1 class="hero-title">About The Tyre Experts</h1>
+        <p class="hero-subtitle">Excellence in Every Mile, Trust in Every Tire</p>
+        <div class="hero-divider"></div>
+    </div>
+</section>
+
+<!-- OUR CEO MESSAGE Section -->
+{% if ceo_vision %}
+<section id="ceo-message" class="ceo-message-wrapper">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">CEO's Message</h2>
+            <div class="section-title-underline"></div>
+        </div>
+        <div class="ceo-message-section {% if not ceo_vision.image %}ceo-message-section-no-image{% endif %}">
+            <div class="ceo-message-content">
+                <div class="content-wrapper">
+                    <h1 class="content-title">{{ ceo_vision.title }}</h1>
+                    <p class="content-text">
+                        {{ ceo_vision.description|linebreaks }}
+                    </p>
+                </div>
+            </div>
+            {% if ceo_vision.image %}
+            <div class="ceo-message-image">
+                <div class="image-container">
+                    <img src="{{ ceo_vision.image.url }}" alt="CEO" class="about-image">
+                    <div class="image-overlay"></div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Our Team Section -->
+{% if team_members %}
+<section class="team-section-wrapper">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Our Team</h2>
+            <div class="section-title-underline"></div>
+            <p class="section-description">Meet the dedicated professionals behind The Tyre Experts</p>
+        </div>
+        <div class="team-cards-section">
+            {% for member in team_members %}
+            <div class="team-card">
+                <div class="card-inner">
+                    {% if member.image %}
+                    <img src="{{ member.image.url }}" alt="{{ member.name }}" class="team-card-image">
+                    {% else %}
+                    <div class="team-card-image-placeholder">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    {% endif %}
+                    <div class="team-card-overlay">
+                        <div class="overlay-content">
+                            <div class="team-card-name">{{ member.name }}</div>
+                            <div class="team-card-position">{{ member.position }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Welfare Associations Section -->
+{% if welfare_associations %}
+<section class="welfare-section-wrapper">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Welfare Associations</h2>
+            <div class="section-title-underline"></div>
+            <p class="section-description">Our commitment to giving back to the community</p>
+        </div>
+        <div class="welfare-cards-section">
+            {% for association in welfare_associations %}
+            <div class="welfare-card">
+                <div class="card-inner">
+                    {% if association.image %}
+                    <img src="{{ association.image.url }}" alt="{{ association.name }}" class="welfare-card-image">
+                    {% else %}
+                    <div class="welfare-card-image-placeholder">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </div>
+                    {% endif %}
+                    <div class="welfare-card-overlay">
+                        <div class="overlay-content">
+                            <div class="welfare-card-name">{{ association.name }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'about/js/about.js' %}"></script>
+{% endblock %}
+

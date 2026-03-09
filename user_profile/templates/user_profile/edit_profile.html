@@ -1,0 +1,116 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile - {{ user.get_full_name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'user_profile/css/user_profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="edit-profile-section">
+    <div class="container">
+        <div class="profile-edit-wrapper">
+            {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                        <div class="message-alert {{ message.tags }}">
+                            <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" class="profile-edit-form">
+                {% csrf_token %}
+                
+                <div class="form-section">
+                    <div class="section-header">
+                        <i class="fas fa-user"></i>
+                        <h2>Personal Information</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="{{ user_form.first_name.id_for_label }}">
+                                <i class="fas fa-signature"></i>
+                                First Name
+                            </label>
+                            {{ user_form.first_name }}
+                            {% if user_form.first_name.errors %}
+                                <div class="field-errors">{{ user_form.first_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ user_form.last_name.id_for_label }}">
+                                <i class="fas fa-signature"></i>
+                                Last Name
+                            </label>
+                            {{ user_form.last_name }}
+                            {% if user_form.last_name.errors %}
+                                <div class="field-errors">{{ user_form.last_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group form-group-full">
+                            <label for="{{ user_form.email.id_for_label }}">
+                                <i class="fas fa-envelope"></i>
+                                Email Address
+                            </label>
+                            {{ user_form.email }}
+                            {% if user_form.email.errors %}
+                                <div class="field-errors">{{ user_form.email.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">
+                        <i class="fas fa-address-card"></i>
+                        <h2>Contact Information</h2>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group form-group-full">
+                            <label for="{{ profile_form.phone_number.id_for_label }}">
+                                <i class="fas fa-phone"></i>
+                                Phone Number
+                            </label>
+                            {{ profile_form.phone_number }}
+                            {% if profile_form.phone_number.help_text %}
+                                <small class="help-text">{{ profile_form.phone_number.help_text }}</small>
+                            {% endif %}
+                            {% if profile_form.phone_number.errors %}
+                                <div class="field-errors">{{ profile_form.phone_number.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group form-group-full">
+                            <label for="{{ profile_form.address.id_for_label }}">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Address
+                            </label>
+                            {{ profile_form.address }}
+                            {% if profile_form.address.help_text %}
+                                <small class="help-text">{{ profile_form.address.help_text }}</small>
+                            {% endif %}
+                            {% if profile_form.address.errors %}
+                                <div class="field-errors">{{ profile_form.address.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        <span>Save Changes</span>
+                    </button>
+                    <a href="{% url 'user_profile:dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i>
+                        <span>Cancel</span>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

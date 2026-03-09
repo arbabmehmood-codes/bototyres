@@ -1,0 +1,62 @@
+<div class="map-location-widget-container">
+    <div class="map-search-container">
+        <div class="search-box-wrapper">
+            <input 
+                type="text" 
+                id="location-search-{{ widget.name }}" 
+                class="location-search-input" 
+                placeholder="Search for a city or location in Pakistan (e.g., Lahore, Karachi, Islamabad)..."
+                autocomplete="off"
+            />
+            <button type="button" class="search-btn" id="search-btn-{{ widget.name }}">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </div>
+        <div id="search-results-{{ widget.name }}" class="search-results"></div>
+    </div>
+    
+    <div class="map-wrapper">
+        <div id="admin-map-{{ widget.name }}" class="admin-map"></div>
+        <div class="map-instructions">
+            <p><i class="fas fa-info-circle"></i> Click on the map to set location coordinates</p>
+        </div>
+    </div>
+    
+    <div class="coordinates-display">
+        <div class="coord-input-group">
+            <label for="id_latitude">Latitude:</label>
+            <input 
+                type="text" 
+                name="latitude" 
+                id="id_latitude" 
+                value="{{ widget.value.latitude|default:'' }}" 
+                class="coord-input"
+                readonly
+            />
+        </div>
+        <div class="coord-input-group">
+            <label for="id_longitude">Longitude:</label>
+            <input 
+                type="text" 
+                name="longitude" 
+                id="id_longitude" 
+                value="{{ widget.value.longitude|default:'' }}" 
+                class="coord-input"
+                readonly
+            />
+        </div>
+        <button type="button" class="clear-coords-btn" id="clear-coords-{{ widget.name }}">
+            <i class="fas fa-times"></i> Clear
+        </button>
+    </div>
+</div>
+
+<script>
+    // Initialize map widget when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof initializeAdminMap === 'function') {
+            initializeAdminMap('{{ widget.name }}');
+        }
+    });
+</script>
+

@@ -1,0 +1,242 @@
+{% extends 'base/base.html' %}
+{% load static format_filters %}
+
+{% block title %}Home - The Tyre Experts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'home/css/home.css' %}">
+<link rel="stylesheet" href="{% static 'home/css/home-redesign.css' %}">
+<link rel="stylesheet" href="{% static 'base/css/filter.css' %}">
+{% endblock %}
+
+{% block before_header %}
+<!-- Notification Banner -->
+{% if notification_banner %}
+<section class="notification-banner {% if not notification_banner.custom_color_code %}{{ notification_banner.background_color }}{% endif %}" 
+         {% if notification_banner.custom_color_code %}style="background: {{ notification_banner.custom_color_code }};"{% endif %}
+         data-scroll-speed="{{ notification_banner.scroll_speed }}">
+    <div class="notification-banner-content">
+        <div class="notification-text">
+            {% for i in "123456789" %}
+            <span>{{ notification_banner.message }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Slider Section -->
+<section class="hero-slider-section">
+    <div class="hero-slider" data-slider-interval="{{ slider_interval }}">
+        {% if slider_images %}
+            {% for slider_image in slider_images %}
+            <div class="hero-slide slide-{{ forloop.counter0 }}{% if forloop.first %} active{% endif %}" style="background-image: url('{{ slider_image.image.url }}');"></div>
+            {% endfor %}
+            
+            <!-- Filter overlay - stays visible during slide transitions -->
+            <div class="hero-slide-content">
+                {% include 'base/filter_partial.html' %}
+            </div>
+            
+            <!-- Dots Indicator -->
+            <div class="slider-dots">
+                {% for slider_image in slider_images %}
+                <span class="slider-dot{% if forloop.first %} active{% endif %}" data-slide="{{ forloop.counter0 }}"></span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Default fallback if no sliders are configured -->
+            <!-- Note: Configure slider images in admin to avoid using fallback -->
+            <div class="hero-slide slide-0 active"></div>
+            <div class="hero-slide-content">
+                {% include 'base/filter_partial.html' %}
+            </div>
+            <div class="slider-dots">
+                <span class="slider-dot active" data-slide="0"></span>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Hot Sales Products Section -->
+<section class="hot-sales-section">
+    <div class="container">
+        <h2 class="section-title">Hot Sales Products</h2>
+        {% if hot_sales_products %}
+        <div class="hot-sales-grid">
+            {% for product in hot_sales_products %}
+            <div class="hot-sales-card{% if product.tyre %} has-tyre{% endif %}">
+                {% if product.tyre %}
+                    {% if product.tyre.is_on_sale %}
+                    <div class="badge-sale">
+                        {% if product.tyre.get_discount_percentage > 0 %}
+                            Save {{ product.tyre.get_discount_percentage }}%
+                        {% else %}
+                            Sale
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    {% if product.tyre.is_featured %}
+                    <div class="badge-featured">Featured</div>
+                    {% endif %}
+                {% endif %}
+                
+                {% if product.get_url %}
+                <a href="{{ product.get_url }}" class="product-image-link">
+                    <img src="{{ product.get_image.url }}" alt="{{ product.get_name }}" class="product-image" loading="lazy">
+                </a>
+                {% else %}
+                <div class="product-image-wrapper">
+                    <img src="{{ product.get_image.url }}" alt="{{ product.get_name }}" class="product-image" loading="lazy">
+                </div>
+                {% endif %}
+                
+                <div class="product-info">
+                    {% if product.tyre %}
+                    <h3 class="product-name product-name-tyre">
+                        {% if product.get_url %}
+                        <a href="{{ product.get_url }}">
+                            <span class="product-brand">{{ product.tyre.brand_name }}</span>
+                            <span class="product-size">{{ product.tyre.get_size_display }}</span>
+                        </a>
+                        {% else %}
+                        <span class="product-brand">{{ product.tyre.brand_name }}</span>
+                        <span class="product-size">{{ product.tyre.get_size_display }}</span>
+                        {% endif %}
+                    </h3>
+                    {% else %}
+                    <h3 class="product-name">
+                        {% if product.get_url %}<a href="{{ product.get_url }}">{{ product.get_name }}</a>{% else %}{{ product.get_name }}{% endif %}
+                    </h3>
+                    {% endif %}
+                    
+                    {% if product.tyre %}
+                        <!-- Price of 1 Tyre -->
+                        <div class="product-price">{{ product.tyre.get_current_price|format_pkr }} <span class="price-per">per tyre</span></div>
+                        
+                        <!-- Product Actions -->
+                        <div class="product-actions-row">
+                            <a href="{{ product.get_url }}" class="product-details-link">Product Details</a>
+                            <button type="button" class="btn-add-to-cart" 
+                                    data-tyre-id="{{ product.tyre.id }}"
+                                    data-product-name="{{ product.get_name|escapejs }}"
+                                    data-product-price="{{ product.get_price }}">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </button>
+                        </div>
+                    {% else %}
+                        <p class="product-price">{{ product.get_price|format_pkr }}</p>
+                        <button class="add-to-cart-btn" data-product-id="{{ product.id }}" data-product-name="{{ product.get_name }}" data-product-price="{{ product.get_price }}">
+                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-products-message">
+            <p>No hot sales products available at the moment. Please add products from the admin panel.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Service Van Section -->
+<section class="service-van-section">
+    <div class="container">
+        <div class="service-van-content">
+            <div class="service-van-text">
+                <h2>We are the creators of Pakistan's first fully custom-built mobile service platform.</h2>
+                <p>Our team has designed and developed a specialized service van equipped to deliver professional automotive care directly at your doorstep.</p>
+                <p>With our state-of-the-art mobile unit, we provide on-site tyre changing, puncture repair, and a range of essential vehicle services all with convenience, reliability, and speed.</p>
+                <p>Our mission is to make vehicle maintenance hassle-free by bringing expert services right to your location, anytime you need them.</p>
+                <div class="service-van-cta">
+                    <a href="{% url 'contactus:index' %}" class="btn">Book Service Now</a>
+                </div>
+            </div>
+            <div class="service-van-image">
+                {% if service_van_images %}
+                    <div class="service-van-slider" id="serviceVanSlider">
+                        {% for image in service_van_images %}
+                        <div class="service-van-slide{% if forloop.first %} active{% endif %}">
+                            <img src="{{ image.image.url }}" alt="{{ image.name|default:'Service Van' }}" />
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="service-van-placeholder">
+                        <p>Add service van images from admin panel</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tyre Pattern Section -->
+<section class="tyre-pattern-section">
+    <div class="container">
+        <h2 class="section-title">Tyre Pattern of Our Tyres</h2>
+        <div class="tyre-pattern-grid">
+            {% if tyre_patterns %}
+                {% for pattern in tyre_patterns %}
+                <div class="tyre-pattern-card">
+                    <img src="{{ pattern.image.url }}" alt="{{ pattern.name|default:'Tyre Pattern' }}" />
+                </div>
+                {% endfor %}
+            {% else %}
+                {% for i in "1234" %}
+                <div class="tyre-pattern-card">
+                    <div class="placeholder">Add tyre pattern image from admin</div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Customer Reviews Section - Image Slider -->
+<section class="reviews-section">
+    <div class="container">
+        <h2 class="section-title">What our customers are saying</h2>
+        {% if review_images %}
+        <div class="reviews-slider" id="reviewsSlider">
+            <button type="button" class="reviews-slider-arrow reviews-slider-prev" aria-label="Previous">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button type="button" class="reviews-slider-arrow reviews-slider-next" aria-label="Next">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            {% for review_image in review_images %}
+            <div class="reviews-slide{% if forloop.first %} active{% endif %}">
+                <img src="{{ review_image.image.url }}" alt="{{ review_image.name|default:'Customer Review' }}" loading="lazy" />
+            </div>
+            {% endfor %}
+            <!-- Dots indicator -->
+            <div class="reviews-slider-dots">
+                {% for review_image in review_images %}
+                <span class="reviews-slider-dot{% if forloop.first %} active{% endif %}" data-slide="{{ forloop.counter0 }}"></span>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="reviews-slider-placeholder">
+            <p>Add review images from admin panel</p>
+        </div>
+        {% endif %}
+        <div class="reviews-cta">
+            <a href="{% url 'customer_reviews:index' %}" class="btn">View All Reviews</a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'base/js/filter.js' %}"></script>
+<script src="{% static 'home/js/home.js' %}"></script>
+{% endblock %}

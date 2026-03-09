@@ -1,0 +1,66 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}News & Events Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-newspaper"></i> News & Events Management</h2>
+    <a href="{% url 'admin_panel:add_news_event' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add New Item
+    </a>
+</div>
+
+<div class="content-card">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Created Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in news_events %}
+                <tr>
+                    <td><strong>{{ item.title }}</strong></td>
+                    <td>
+                        {% if item.event_date %}
+                        <span class="badge badge-info">Event</span>
+                        {% else %}
+                        <span class="badge badge-success">News</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_news_event' item.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_news_event' item.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">No news or events found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

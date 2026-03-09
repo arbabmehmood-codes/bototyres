@@ -1,0 +1,74 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}Users Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-users"></i> Users Management</h2>
+</div>
+
+<div class="content-card">
+    <!-- Search -->
+    <form method="get" class="search-form">
+        <div class="search-group">
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Search by username, email, or name..." class="search-input">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Search
+            </button>
+            {% if search_query %}
+            <a href="{% url 'admin_panel:users' %}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Clear
+            </a>
+            {% endif %}
+        </div>
+    </form>
+
+    <!-- Users Table -->
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Full Name</th>
+                    <th>Joined Date</th>
+                    <th>Last Login</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td><strong>{{ user.username }}</strong></td>
+                    <td>{{ user.email|default:"-" }}</td>
+                    <td>{{ user.get_full_name|default:"-" }}</td>
+                    <td>{{ user.date_joined|date:"Y-m-d" }}</td>
+                    <td>{{ user.last_login|date:"Y-m-d H:i"|default:"-" }}</td>
+                    <td>
+                        {% if user.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                        {% if user.is_staff %}
+                        <span class="badge badge-info">Staff</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_panel:user_detail' user.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i> Details
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}Order Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{% url 'admin_panel:orders' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+    <h2><i class="fas fa-shopping-cart"></i> Order #{{ order.order_number }}</h2>
+</div>
+
+<div class="detail-grid">
+    <div class="detail-card">
+        <h3><i class="fas fa-info-circle"></i> Order Information</h3>
+        <div class="detail-item">
+            <label>Order Number:</label>
+            <span>{{ order.order_number }}</span>
+        </div>
+        <div class="detail-item">
+            <label>Status:</label>
+            <span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
+        </div>
+        <div class="detail-item">
+            <label>Payment Method:</label>
+            <span>{{ order.get_payment_method_display }}</span>
+        </div>
+        <div class="detail-item">
+            <label>Payment Received:</label>
+            <span class="badge {% if order.payment_received %}badge-delivered{% else %}badge-pending{% endif %}">
+                {% if order.payment_received %}Yes{% else %}No{% endif %}
+            </span>
+        </div>
+        <div class="detail-item">
+            <label>Order Date:</label>
+            <span>{{ order.created_at|date:"Y-m-d H:i:s" }}</span>
+        </div>
+        <div class="detail-item">
+            <label>Updated Date:</label>
+            <span>{{ order.updated_at|date:"Y-m-d H:i:s" }}</span>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <h3><i class="fas fa-user"></i> Customer Information</h3>
+        <div class="detail-item">
+            <label>Name:</label>
+            <span>{{ order.customer_name }}</span>
+        </div>
+        <div class="detail-item">
+            <label>Email:</label>
+            <span>{{ order.customer_email }}</span>
+        </div>
+        <div class="detail-item">
+            <label>Phone:</label>
+            <span>{{ order.customer_phone }}</span>
+        </div>
+        {% if order.user %}
+        <div class="detail-item">
+            <label>User Account:</label>
+            <span>{{ order.user.username }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="detail-card">
+        <h3><i class="fas fa-map-marker-alt"></i> Delivery Address</h3>
+        <p>{{ order.delivery_address|linebreaks }}</p>
+    </div>
+
+    <div class="detail-card">
+        <h3><i class="fas fa-dollar-sign"></i> Payment Information</h3>
+        <div class="detail-item">
+            <label>Subtotal:</label>
+            <span>₨{{ order.subtotal|floatformat:2 }}</span>
+        </div>
+        <div class="detail-item">
+            <label>Fitting Cost:</label>
+            <span>₨{{ order.fitting_total|floatformat:2 }}</span>
+        </div>
+        <div class="detail-item">
+            <label><strong>Total Amount:</strong></label>
+            <span><strong>₨{{ order.total_amount|floatformat:2 }}</strong></span>
+        </div>
+    </div>
+</div>
+
+<div class="content-card">
+    <h3><i class="fas fa-list"></i> Order Items</h3>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Quantity</th>
+                    <th>Include Fitting</th>
+                    <th>Fitting Location</th>
+                    <th>Unit Price</th>
+                    <th>Fitting Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                <tr>
+                    <td>{{ item.tyre_name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>
+                        {% if item.include_fitting %}
+                        <i class="fas fa-check text-success"></i>
+                        {% else %}
+                        <i class="fas fa-times text-danger"></i>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.include_fitting %}
+                            {% if item.fitting_zone_name %}{{ item.fitting_zone_name }}{% if item.fitting_location_other %} – {{ item.fitting_location_other }}{% endif %}{% else %}—{% endif %}
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>₨{{ item.unit_price|floatformat:2 }}</td>
+                    <td>₨{{ item.fitting_price|floatformat:2 }}</td>
+                    <td><strong>₨{{ item.get_total_with_fitting|floatformat:2 }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No order items found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="content-card">
+    <h3><i class="fas fa-edit"></i> Update Order</h3>
+    <form method="post" class="order-status-form">
+        {% csrf_token %}
+        <div class="form-row align-items-center">
+            <div class="form-group">
+                <label for="order-status">Status:</label>
+                <select name="status" id="order-status" class="form-control">
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <div class="form-check" style="margin-top: 28px;">
+                    <input type="checkbox" name="payment_received" id="payment-received" class="form-check-input"
+                           {% if order.payment_received %}checked{% endif %}>
+                    <label class="form-check-label" for="payment-received">Payment Received</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Update
+                </button>
+            </div>
+        </div>
+    </form>
+    <p class="text-muted mt-2" style="font-size: 13px; margin-top: 12px;">
+        <i class="fas fa-info-circle"></i> Move the order through: Pending → Confirmed → Processing → Shipped → Delivered. Use Cancelled to cancel the order.
+    </p>
+</div>
+
+<style>
+.order-status-form .form-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+.order-status-form .form-group { margin-bottom: 0; }
+.order-status-form .form-group label { display: block; margin-bottom: 6px; font-weight: 600; }
+.order-status-form .form-check { display: flex; align-items: center; gap: 8px; }
+.order-status-form .form-check-input { width: 18px; height: 18px; cursor: pointer; }
+.order-status-form select.form-control { min-width: 180px; padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 8px; }
+</style>
+{% endblock %}

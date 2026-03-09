@@ -1,0 +1,187 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}Careers Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-left">
+        <h2><i class="fas fa-briefcase"></i> Careers Management</h2>
+    </div>
+    <div class="header-right">
+        <a href="{% url 'admin_panel:add_job' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Job
+        </a>
+    </div>
+</div>
+
+<!-- Jobs Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h2><i class="fas fa-briefcase"></i> Job Postings</h2>
+    </div>
+    
+    <!-- Search -->
+    <form method="get" class="search-form">
+        <div class="search-group">
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Search by title, location, or department..." class="search-input">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Search
+            </button>
+            {% if search_query %}
+            <a href="{% url 'admin_panel:careers' %}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Clear
+            </a>
+            {% endif %}
+        </div>
+    </form>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Location</th>
+                    <th>Department</th>
+                    <th>Job Type</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td><strong>{{ job.title }}</strong></td>
+                    <td>{{ job.location }}</td>
+                    <td>{{ job.department }}</td>
+                    <td>{{ job.get_job_type_display }}</td>
+                    <td>
+                        {% if job.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ job.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_job' job.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_job' job.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No jobs found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Job Applications Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h2><i class="fas fa-file-alt"></i> Recent Job Applications</h2>
+        <!-- Job Applications are view-only in this interface -->
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Applicant Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Job Position</th>
+                    <th>Status</th>
+                    <th>Applied Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for application in applications %}
+                <tr>
+                    <td>{{ application.first_name }} {{ application.last_name }}</td>
+                    <td>{{ application.email }}</td>
+                    <td>{{ application.phone }}</td>
+                    <td>{{ application.job.title }}</td>
+                    <td>
+                        {% if application.is_reviewed %}
+                        <span class="badge badge-delivered">Reviewed</span>
+                        {% else %}
+                        <span class="badge badge-pending">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ application.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <span class="badge badge-info">View Only</span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No applications found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- CV Submissions Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h2><i class="fas fa-file-pdf"></i> Recent CV Submissions</h2>
+        <!-- CV Submissions are view-only in this interface -->
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Submitted Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cv in cv_submissions %}
+                <tr>
+                    <td>{{ cv.first_name }} {{ cv.last_name }}</td>
+                    <td>{{ cv.email }}</td>
+                    <td>{{ cv.phone }}</td>
+                    <td>{{ cv.department }}</td>
+                    <td>
+                        {% if cv.is_reviewed %}
+                        <span class="badge badge-delivered">Reviewed</span>
+                        {% else %}
+                        <span class="badge badge-pending">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ cv.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <span class="badge badge-info">View Only</span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No CV submissions found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

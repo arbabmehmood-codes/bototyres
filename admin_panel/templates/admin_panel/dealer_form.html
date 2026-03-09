@@ -1,0 +1,199 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-map-marker-alt"></i> {{ title }}</h2>
+    <a href="{% url back_url %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="content-card" id="dealer-form-config" 
+     data-initial-lat="{% if initial_lat %}{{ initial_lat }}{% endif %}" 
+     data-initial-lng="{% if initial_lng %}{{ initial_lng }}{% endif %}"
+     data-geocode-url="{% url 'admin_panel:geocode_search' %}">
+    <form method="post" id="dealer-form">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        
+        <!-- Location Search -->
+        <div class="form-group dealer-location-search">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--dark-color);">
+                <i class="fas fa-search"></i> Search City or Location
+            </label>
+            <div class="location-search-wrapper">
+                <input type="text" id="location-search" class="form-control" 
+                       placeholder="Type city name (e.g. Lahore, Karachi, Islamabad)..." 
+                       autocomplete="off">
+                <div id="location-results" class="location-results"></div>
+            </div>
+            <small class="form-text text-muted">Search for cities in Pakistan. Select a result to place the pin on the map.</small>
+        </div>
+
+        <!-- Map -->
+        <div class="form-group dealer-map-section">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--dark-color);">
+                <i class="fas fa-map"></i> Map Preview
+            </label>
+            <div id="dealer-map" class="dealer-map-container"></div>
+            <small class="form-text text-muted">You can also drag the map to fine-tune the location. Click on the map to move the pin.</small>
+        </div>
+
+        <!-- Coordinates (hidden from direct edit, populated by search/map) -->
+        <div class="form-group">
+            <label for="id_latitude" style="display: block; margin-bottom: 8px; font-weight: 600;">Latitude</label>
+            {{ form.latitude }}
+            {% if form.latitude.errors %}<div class="alert alert-danger">{{ form.latitude.errors }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+            <label for="id_longitude" style="display: block; margin-bottom: 8px; font-weight: 600;">Longitude</label>
+            {{ form.longitude }}
+            {% if form.longitude.errors %}<div class="alert alert-danger">{{ form.longitude.errors }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+            <div class="form-check">
+                {{ form.is_active }}
+                <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Active</label>
+            </div>
+        </div>
+        
+        <div class="action-buttons" style="margin-top: 24px;">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save
+            </button>
+            <a href="{% url back_url %}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<style>
+.dealer-location-search { margin-bottom: 20px; }
+.location-search-wrapper { position: relative; }
+.location-results {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 1000;
+    background: #fff; border: 2px solid #e2e8f0; border-top: none;
+    border-radius: 0 0 8px 8px; max-height: 280px; overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none;
+}
+.location-results.show { display: block; }
+.location-result-item {
+    padding: 12px 16px; cursor: pointer; border-bottom: 1px solid #f1f5f9;
+    font-size: 14px; transition: background 0.2s;
+}
+.location-result-item:hover { background: #f8fafc; }
+.location-result-item:last-child { border-bottom: none; }
+.dealer-map-section { margin: 24px 0; }
+.dealer-map-container {
+    height: 350px; border: 2px solid #e2e8f0; border-radius: 8px;
+    background: #f1f5f9;
+}
+.form-control { width: 100%; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 15px; }
+.form-control:focus { outline: none; border-color: var(--primary-color); }
+.form-control[readonly] { background: #f8fafc; }
+</style>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(function() {
+    const PAKISTAN_CENTER = [30.3753, 69.3451];
+    const PAKISTAN_BOUNDS = L.latLngBounds([[23.6345, 60.8729], [37.0841, 77.8375]]);
+    
+    let map, marker;
+    const config = document.getElementById('dealer-form-config');
+    const latInput = document.getElementById('id_latitude');
+    const lngInput = document.getElementById('id_longitude');
+    const searchInput = document.getElementById('location-search');
+    const resultsDiv = document.getElementById('location-results');
+    
+    const initialLat = config.dataset.initialLat ? parseFloat(config.dataset.initialLat) : null;
+    const initialLng = config.dataset.initialLng ? parseFloat(config.dataset.initialLng) : null;
+    const geocodeUrl = config.dataset.geocodeUrl || '';
+    
+    function initMap() {
+        const center = (initialLat && initialLng) ? [initialLat, initialLng] : PAKISTAN_CENTER;
+        const zoom = (initialLat && initialLng) ? 14 : 6;
+        
+        map = L.map('dealer-map', {
+            center: center,
+            zoom: zoom,
+            maxBounds: PAKISTAN_BOUNDS,
+            maxBoundsViscosity: 1.0,
+        });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+        
+        if (initialLat && initialLng) {
+            updateMarker(initialLat, initialLng);
+        }
+        
+        map.on('click', function(e) {
+            const { lat, lng } = e.latlng;
+            if (lat >= 23.63 && lat <= 37.08 && lng >= 60.87 && lng <= 77.84) {
+                updateMarker(lat, lng);
+            }
+        });
+    }
+    
+    function updateMarker(lat, lng) {
+        if (marker) map.removeLayer(marker);
+        marker = L.marker([lat, lng]).addTo(map);
+        map.setView([lat, lng], 14);
+        latInput.value = lat.toFixed(6);
+        lngInput.value = lng.toFixed(6);
+    }
+    
+    let searchTimeout;
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const q = this.value.trim();
+        if (q.length < 2) { resultsDiv.classList.remove('show'); return; }
+        
+        searchTimeout = setTimeout(function() {
+            fetch(geocodeUrl + '?q=' + encodeURIComponent(q))
+                .then(r => r.json())
+                .then(data => {
+                    resultsDiv.innerHTML = '';
+                    if (data.results && data.results.length) {
+                        data.results.forEach(function(r) {
+                            const div = document.createElement('div');
+                            div.className = 'location-result-item';
+                            div.textContent = r.display_name;
+                            div.onclick = function() {
+                                updateMarker(r.lat, r.lon);
+                                searchInput.value = r.display_name;
+                                resultsDiv.classList.remove('show');
+                            };
+                            resultsDiv.appendChild(div);
+                        });
+                        resultsDiv.classList.add('show');
+                    } else {
+                        resultsDiv.classList.remove('show');
+                    }
+                })
+                .catch(() => resultsDiv.classList.remove('show'));
+        }, 350);
+    });
+    
+    searchInput.addEventListener('blur', function() {
+        setTimeout(() => resultsDiv.classList.remove('show'), 200);
+    });
+    
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.location-search-wrapper')) {
+            resultsDiv.classList.remove('show');
+        }
+    });
+    
+    initMap();
+})();
+</script>
+{% endblock %}

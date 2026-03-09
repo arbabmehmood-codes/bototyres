@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}The Tyre Experts{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Boto Tyres - Premium tyres in Pakistan. Shop quality tyres with fitting services. Find the perfect tyres for your vehicle.{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}tyres Pakistan, Boto Tyres, car tyres, tyre fitting, tyre shop{% endblock %}">
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+    {% block meta_og %}
+    <meta property="og:title" content="{% block og_title %}The Tyre Experts - Boto Tyres{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Premium tyres in Pakistan. Shop quality tyres with fitting services.{% endblock %}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    {% endblock %}
+    {% csrf_token %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{% static 'base/css/design-system.css' %}">
+    <link rel="stylesheet" href="{% static 'base/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'base/css/header.css' %}">
+    <link rel="stylesheet" href="{% static 'base/css/header-redesign.css' %}">
+    <link rel="stylesheet" href="{% static 'base/css/footer.css' %}">
+    <link rel="stylesheet" href="{% static 'base/css/footer-redesign.css' %}">
+    {% if user.is_authenticated %}
+    <link rel="stylesheet" href="{% static 'cart/css/cart_sidebar.css' %}">
+    {% endif %}
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% block before_header %}{% endblock %}
+    {% include 'base/header.html' %}
+    
+    <main>
+        {% block breadcrumbs %}{% endblock %}
+        {% block content %}{% endblock %}
+    </main>
+    
+    {% include 'base/footer.html' %}
+    
+    {% if user.is_authenticated %}
+        {% include 'cart/cart_sidebar.html' %}
+    {% endif %}
+    
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/{{ footer_info.whatsapp_number }}" target="_blank" class="whatsapp-float-btn" aria-label="Contact us on WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+    
+    <!-- CSRF Token Setup for AJAX -->
+    <script>
+        // Ensure CSRF token is available for AJAX requests
+        // Django sets the CSRF cookie automatically when {% csrf_token %} is used
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Set CSRF token in a global variable for easy access
+        const csrftoken = getCookie('csrftoken');
+    </script>
+    
+    <script src="{% static 'base/js/header.js' %}"></script>
+    <script src="{% static 'base/js/scroll-reveal.js' %}"></script>
+    {% if user.is_authenticated %}
+    <script src="{% static 'cart/js/cart_sidebar.js' %}"></script>
+    {% endif %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

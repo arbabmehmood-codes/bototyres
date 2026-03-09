@@ -1,0 +1,99 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Services - The Tyre Experts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'services/css/services.css' %}">
+<link rel="stylesheet" href="{% static 'services/css/services-redesign.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="services-page">
+    {% for service in services %}
+    <div class="service-section" data-service-id="{{ service.id }}">
+        <div class="service-content-wrapper">
+            <!-- Text Content (Half) -->
+            <div class="service-text-content">
+                <div class="service-text-inner">
+                    <h2 class="service-title">{{ service.title }}</h2>
+                    {% if service.short_description %}
+                        <p class="service-short-desc">{{ service.short_description }}</p>
+                    {% endif %}
+                    <div class="service-description">
+                        {{ service.description|linebreaks }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image Slider (Half) -->
+            <div class="service-slider-content">
+                {% if service.images.exists %}
+                    <div class="service-slider" id="slider-{{ service.id }}">
+                        <div class="slider-container">
+                            {% for image in service.images.all %}
+                                {% if image.is_active %}
+                                <div class="slide {% if forloop.first %}active{% endif %}">
+                                    <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:service.title }}" loading="lazy">
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        
+                        {% if service.images.count > 1 %}
+                        <div class="slider-controls">
+                            <button class="slider-btn prev-btn" aria-label="Previous image">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="slider-btn next-btn" aria-label="Next image">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="slider-dots">
+                            {% for image in service.images.all %}
+                                {% if image.is_active %}
+                                <span class="dot {% if forloop.first %}active{% endif %}" data-slide="{{ forloop.counter0 }}"></span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="service-slider-placeholder">
+                        <i class="fas fa-image"></i>
+                        <p>No images available</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="no-services">
+        <div class="no-services-content">
+            <i class="fas fa-tools"></i>
+            <h2>No Services Available</h2>
+            <p>Services will be displayed here once they are added from the admin panel.</p>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Book a Service Button -->
+    {% if services %}
+    <div class="book-service-section">
+        <div class="book-service-content">
+            <h2>Ready to Get Started?</h2>
+            <p>Book a service with us today and experience professional quality</p>
+            <a href="{% url 'contactus:index' %}" class="book-service-btn">
+                <i class="fas fa-calendar-check"></i>
+                <span>Book a Service</span>
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'services/js/services.js' %}"></script>
+{% endblock %}

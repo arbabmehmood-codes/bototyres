@@ -1,0 +1,56 @@
+{% load static format_filters %}
+{% if cart_items %}
+    <div class="cart-items-list">
+        {% for item in cart_items %}
+        <div class="cart-sidebar-item" {% if is_session_cart %}data-item-key="{{ item.key }}"{% else %}data-item-id="{{ item.id }}"{% endif %}>
+            <div class="sidebar-item-image">
+                <img src="{{ item.tyre.main_image.url }}" alt="{{ item.tyre.name }}">
+            </div>
+            <div class="sidebar-item-details">
+                <h4>{{ item.tyre.name }}</h4>
+                <p class="item-size-small">{{ item.tyre.get_size_display }}</p>
+                <div class="sidebar-item-controls">
+                    <div class="sidebar-quantity">
+                        <button class="sidebar-qty-btn minus" {% if is_session_cart %}data-item-key="{{ item.key }}"{% else %}data-item-id="{{ item.id }}"{% endif %}>-</button>
+                        <span class="sidebar-qty-value">{{ item.quantity }}</span>
+                        <button class="sidebar-qty-btn plus" {% if is_session_cart %}data-item-key="{{ item.key }}"{% else %}data-item-id="{{ item.id }}"{% endif %}>+</button>
+                    </div>
+                    <div class="sidebar-item-price">
+                        {% if is_session_cart %}{{ item.item_total_with_fitting|format_pkr }}{% else %}{{ item.get_total_price_with_fitting|format_pkr }}{% endif %}
+                    </div>
+                </div>
+                {% if item.include_fitting %}
+                <span class="fitting-badge">With Fitting</span>
+                {% endif %}
+            </div>
+            <button class="sidebar-remove-item" {% if is_session_cart %}data-item-key="{{ item.key }}"{% else %}data-item-id="{{ item.id }}"{% endif %}>
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="cart-sidebar-footer">
+        <div class="sidebar-summary">
+            <div class="summary-row">
+                <span>Subtotal:</span>
+                <span>{{ total_price|format_pkr }}</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total:</span>
+                <span>{{ total_price_with_fitting|format_pkr }}</span>
+            </div>
+        </div>
+        <a href="{% url 'cart:view' %}" class="sidebar-view-cart-btn">View Full Cart</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'cart:checkout' %}" class="sidebar-checkout-btn">Checkout</a>
+        {% else %}
+            <a href="{% url 'users:login' %}?next={% url 'cart:checkout' %}" class="sidebar-checkout-btn">Login to Checkout</a>
+        {% endif %}
+    </div>
+{% else %}
+    <div class="empty-cart-sidebar">
+        <i class="fas fa-shopping-cart"></i>
+        <p>Your cart is empty</p>
+        <a href="{% url 'products:index' %}" class="btn-primary-small">Browse Products</a>
+    </div>
+{% endif %}

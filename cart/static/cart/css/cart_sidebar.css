@@ -1,0 +1,333 @@
+/* Cart Sidebar */
+.cart-sidebar {
+    position: fixed;
+    top: 0;
+    right: -450px;
+    width: 450px;
+    height: 100vh;
+    z-index: 10000;
+    transition: right 0.3s ease;
+    pointer-events: none;
+}
+
+.cart-sidebar.active {
+    right: 0;
+    pointer-events: auto;
+}
+
+.cart-sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+    z-index: 9999;
+    pointer-events: none;
+}
+
+.cart-sidebar-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.cart-sidebar-content {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -2px 0 20px rgba(0, 0, 0, 0.2);
+    z-index: 10001;
+    pointer-events: auto;
+    overflow-y: auto;
+}
+
+.cart-sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e0e0e0;
+    background-color: #fff;
+}
+
+.cart-sidebar-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+.cart-sidebar-close {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: #666;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.cart-sidebar-close:hover {
+    background-color: #f8f9fa;
+    color: #FFA500;
+}
+
+.cart-sidebar-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+}
+
+/* Cart Items List */
+.cart-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.cart-sidebar-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background-color: #fff;
+    position: relative;
+}
+
+.sidebar-item-image {
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 4px;
+    background-color: #f8f9fa;
+}
+
+.sidebar-item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sidebar-item-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.sidebar-item-details h4 {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.95rem;
+    color: #333;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.item-size-small {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.sidebar-item-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.5rem;
+}
+
+.sidebar-quantity {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.sidebar-qty-btn {
+    background: #f8f9fa;
+    border: none;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #333;
+    transition: background-color 0.2s ease;
+}
+
+.sidebar-qty-btn:hover {
+    background: #e9ecef;
+}
+
+.sidebar-qty-value {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.9rem;
+    min-width: 30px;
+    text-align: center;
+}
+
+.sidebar-item-price {
+    font-weight: 700;
+    color: #FFA500;
+    font-size: 1rem;
+}
+
+.fitting-badge {
+    display: inline-block;
+    background-color: #e7f3ff;
+    color: #0066cc;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    margin-top: 0.25rem;
+}
+
+.sidebar-remove-item {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: transparent;
+    border: none;
+    color: #FFA500;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+}
+
+.sidebar-remove-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Cart Sidebar Footer */
+.cart-sidebar-footer {
+    padding: 1.5rem;
+    border-top: 1px solid #e0e0e0;
+    background-color: #fff;
+}
+
+.sidebar-summary {
+    margin-bottom: 1rem;
+}
+
+.sidebar-summary .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.sidebar-summary .summary-row.total {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #FFA500;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #e0e0e0;
+}
+
+.sidebar-view-cart-btn {
+    display: block;
+    text-align: center;
+    padding: 0.75rem;
+    background-color: transparent;
+    color: #FFA500;
+    border: 2px solid #FFA500;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.sidebar-view-cart-btn:hover {
+    background-color: #FFA500;
+    color: #fff;
+}
+
+.sidebar-checkout-btn {
+    width: 100%;
+    padding: 0.75rem;
+    background-color: #FFA500;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.sidebar-checkout-btn:hover {
+    background-color: #FF9F00;
+}
+
+/* Empty Cart Sidebar */
+.empty-cart-sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    text-align: center;
+    min-height: 300px;
+}
+
+.empty-cart-sidebar i {
+    font-size: 4rem;
+    color: #ddd;
+    margin-bottom: 1rem;
+}
+
+.empty-cart-sidebar p {
+    color: #666;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+}
+
+.btn-primary-small {
+    display: inline-block;
+    background: #FFA500;
+    color: #fff;
+    padding: 0.6rem 1.5rem;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.btn-primary-small:hover {
+    background: #FF9F00;
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+    .cart-sidebar {
+        width: 100%;
+        right: -100%;
+    }
+
+    .cart-sidebar-item {
+        flex-direction: column;
+    }
+
+    .sidebar-item-image {
+        width: 100%;
+        height: 150px;
+    }
+
+    .sidebar-remove-item {
+        position: static;
+        align-self: flex-end;
+    }
+}
+

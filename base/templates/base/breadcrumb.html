@@ -1,0 +1,16 @@
+{% if breadcrumbs %}
+<nav class="breadcrumb-nav" aria-label="Breadcrumb">
+    <ol class="breadcrumb-list">
+        <li class="breadcrumb-item"><a href="{% url 'home:index' %}">Home</a></li>
+        {% for item in breadcrumbs %}
+        <li class="breadcrumb-item">
+            {% if item.url %}
+            <a href="{{ item.url }}">{{ item.label }}</a>
+            {% else %}
+            <span aria-current="page">{{ item.label }}</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+</nav>
+{% endif %}

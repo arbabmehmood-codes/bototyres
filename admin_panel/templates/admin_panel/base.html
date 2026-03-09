@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel{% endblock %} - BotoTYRE Pakistan</title>
+    {% csrf_token %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'admin_panel/css/admin.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="admin-body">
+    {% if user.is_authenticated and user.is_staff %}
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <img src="/media/icon/Boto-logo.png" alt="Boto Tyres" />
+                </div>
+                <h2><i class="fas fa-tachometer-alt"></i> BotoTYRE Pakistan</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="{% url 'admin_panel:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:products' %}" class="{% if request.resolver_match.url_name == 'products' or request.resolver_match.url_name == 'add_product' or request.resolver_match.url_name == 'edit_product' %}active{% endif %}">
+                            <i class="fas fa-box"></i> Products
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:service_zones' %}" class="{% if 'service_zone' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-map-marker-alt"></i> Service Zones
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:orders' %}" class="{% if 'order' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-shopping-cart"></i> Orders
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:users' %}" class="{% if 'user' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-users"></i> Users
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:home_content' %}" class="{% if request.resolver_match.url_name == 'home_content' %}active{% endif %}">
+                            <i class="fas fa-home"></i> Home Content
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:dealers' %}" class="{% if request.resolver_match.url_name == 'dealers' %}active{% endif %}">
+                            <i class="fas fa-map-marker-alt"></i> Dealers
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:reviews' %}" class="{% if request.resolver_match.url_name == 'reviews' %}active{% endif %}">
+                            <i class="fas fa-star"></i> Reviews
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:news_events' %}" class="{% if request.resolver_match.url_name == 'news_events' %}active{% endif %}">
+                            <i class="fas fa-newspaper"></i> News & Events
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:about' %}" class="{% if 'about' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-info-circle"></i> About
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:services' %}" class="{% if 'service' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-tools"></i> Services
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:careers' %}" class="{% if 'career' in request.resolver_match.url_name or 'job' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-briefcase"></i> Careers
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:contact' %}" class="{% if 'contact' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-envelope"></i> Contact
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:footer_info' %}" class="{% if request.resolver_match.url_name == 'footer_info' %}active{% endif %}">
+                            <i class="fas fa-copyright"></i> Footer
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:google_oauth' %}" class="{% if request.resolver_match.url_name == 'google_oauth' %}active{% endif %}">
+                            <i class="fab fa-google"></i> Gmail Login
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_panel:history' %}" class="{% if 'history' in request.resolver_match.url_name %}active{% endif %}">
+                            <i class="fas fa-history"></i> History
+                        </a>
+                    </li>
+                    <li class="divider"></li>
+                    <li>
+                        <a href="{% url 'admin_panel:logout' %}">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <header class="admin-header">
+                <div class="header-left">
+                    <h1>{% block page_title %}BotoTYRE Pakistan Admin Panel{% endblock %}</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-info">
+                        <i class="fas fa-user-circle"></i> {{ user.username }}
+                    </span>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                        <button type="button" class="close" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    {% else %}
+    {% block login_content %}{% endblock %}
+    {% endif %}
+
+    <script src="{% static 'admin_panel/js/admin.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

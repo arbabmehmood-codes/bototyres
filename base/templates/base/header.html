@@ -1,0 +1,77 @@
+<header>
+    <div class="nav-overlay" id="navOverlay"></div>
+    <nav>
+        <div class="container">
+            <div class="logo">
+                <a href="{% url 'home:index' %}">
+                    <img src="/media/icon/logo.svg" alt="The Tyre Experts" class="logo-img logo-1" />
+                    <img src="/media/icon/Boto-logo.png" alt="Boto Tyres" class="logo-img logo-2" />
+                </a>
+            </div>
+            <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-wrapper">
+                <ul class="nav-menu">
+                    <li><a href="{% url 'home:index' %}">Home</a></li>
+                    <li><a href="{% url 'products:index' %}">Shop</a></li>
+                    <li class="dropdown">
+                        <a href="" class="dropdown-toggle">About <i class="fas fa-chevron-down"></i></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="{% url 'history:index' %}">Our History</a></li>
+                            <li><a href="{% url 'about:index' %}">CEO Message</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="{% url 'services:index' %}">Services</a></li>
+                    <li><a href="{% url 'customer_reviews:index' %}">Customer Reviews</a></li>
+                    <li><a href="{% url 'news_events:index' %}">News & Events</a></li>
+                    <li class="dropdown">
+                        <a href="" class="dropdown-toggle">Contact <i class="fas fa-chevron-down"></i></a>
+                        <ul class="dropdown-menu">
+                            <li><a href="{% url 'dealers:index' %}">Dealers Location</a></li>
+                            <li><a href="{% url 'contactus:index' %}">Contact Us</a></li>
+                        </ul>
+                    </li>
+                    <!-- Mobile Auth Buttons -->
+                    {% if user.is_authenticated %}
+                        <li class="mobile-auth-item">
+                            <a href="{% url 'users:logout' %}" class="mobile-auth-link">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="mobile-auth-item">
+                            <a href="{% url 'users:login' %}" class="mobile-auth-link">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+                <div class="auth-buttons">
+                    {% if user.is_authenticated %}
+                        <div class="user-menu-wrapper">
+                            <a href="#" class="user-icon" id="userMenuToggle" title="My Profile">
+                                <i class="fas fa-user-circle"></i>
+                            </a>
+                            <div class="user-dropdown-menu" id="userDropdownMenu">
+                                <a href="{% url 'user_profile:dashboard' %}">My Profile</a>
+                                <a href="{% url 'user_profile:edit_profile' %}">Edit Profile</a>
+                                <a href="{% url 'orders:order_list' %}">My Orders</a>
+                                <a href="{% url 'users:logout' %}">Logout</a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'users:login' %}" class="btn-login">Login</a>
+                    {% endif %}
+                    <a href="{% url 'cart:view' %}" class="cart-icon" id="cartIcon" title="Shopping Cart" aria-label="View shopping cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count" aria-label="Cart item count">{% if header_cart_count and header_cart_count > 0 %}{{ header_cart_count }}{% endif %}</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+

@@ -1,0 +1,312 @@
+{% extends 'base/base.html' %}
+{% load static format_filters %}
+
+{% block title %}Our Products - Find the Perfect Tyres{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'products/css/products.css' %}">
+<link rel="stylesheet" href="{% static 'products/css/products-redesign.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="container">{% include 'base/breadcrumb.html' with breadcrumbs=breadcrumbs %}</div>
+{% endblock %}
+{% block content %}
+<!-- Hero Section -->
+<section class="products-hero">
+    <div class="container">
+        <div class="hero-content">            <h1 class="hero-animated">Ready to Roll? Get the Tyres Your Car Deserves</h1>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content Section -->
+<section class="products-main">
+<div class="container">
+        <div class="products-layout">
+            <!-- Filter Sidebar -->
+            <aside class="filters-sidebar" id="filtersSidebar">
+                <div class="filters-header">
+                    <h2>Filters</h2>
+                    <button class="close-filters" id="closeFilters" aria-label="Close filters">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form id="filterForm" class="filters-form">
+                    <!-- By Dimension -->
+                    <div class="filter-group">
+                        <h3>Tyre Specifications</h3>
+                        <div class="filter-item">
+                            <label for="filter-width">Width:</label>
+                            <select id="filter-width" name="width" class="filter-select">
+                                <option value="">Select Width</option>
+                                {% for width in widths %}
+                                <option value="{{ width }}" {% if current_filters.width == width|stringformat:"s" %}selected{% endif %}>
+                                    {{ width }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label for="filter-profile">Profile:</label>
+                            <select id="filter-profile" name="aspect_ratio" class="filter-select">
+                                <option value="">Select Profile</option>
+                                {% for ratio in aspect_ratios %}
+                                <option value="{{ ratio }}" {% if current_filters.aspect_ratio == ratio|stringformat:"s" %}selected{% endif %}>
+                                    {{ ratio }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="filter-item">
+                            <label for="filter-rim">Rim Size:</label>
+                            <select id="filter-rim" name="rim_diameter" class="filter-select">
+                                <option value="">Select Rim</option>
+                                {% for rim in rim_diameters %}
+                                <option value="{{ rim }}" {% if current_filters.rim_diameter == rim|stringformat:"s" %}selected{% endif %}>
+                                    {{ rim }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Tyre Type -->
+                    <div class="filter-group">
+                        <h3>Tyre Type</h3>
+                        <div class="filter-checkboxes">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="run_flat" value="true" {% if current_filters.run_flat == 'true' %}checked{% endif %}>
+                                <span>Run Flat</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="eco" value="true" {% if current_filters.eco == 'true' %}checked{% endif %}>
+                                <span>Eco-Friendly</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="sport" value="true" {% if current_filters.sport == 'true' %}checked{% endif %}>
+                                <span>Sport/Performance</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Special Offers -->
+                    <div class="filter-group">
+                        <h3>Special Offers</h3>
+                        <div class="filter-checkboxes">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="featured" value="true" {% if current_filters.featured == 'true' %}checked{% endif %}>
+                                <span>Featured</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="on_sale" value="true" {% if current_filters.on_sale == 'true' %}checked{% endif %}>
+                                <span>On Sale</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- By Price -->
+                    <div class="filter-group">
+                        <h3>Price Range</h3>
+                        <div class="price-range-horizontal">
+                            <div class="price-input-boxes">
+                                <div class="price-input-wrapper">
+                                    <label for="min-price-input">Min (Rs)</label>
+                                    <input 
+                                        type="number" 
+                                        id="min-price-input" 
+                                        name="min_price" 
+                                        class="price-input"
+                                        min="{{ min_price_range }}" 
+                                        max="{{ max_price_range }}" 
+                                        step="1000"
+                                        placeholder="{{ min_price_range }}"
+                                        value="{{ current_filters.min_price|default:'' }}"
+                                    >
+                                </div>
+                                <div class="price-input-wrapper">
+                                    <label for="max-price-input">Max (Rs)</label>
+                                    <input 
+                                        type="number" 
+                                        id="max-price-input" 
+                                        name="max_price" 
+                                        class="price-input"
+                                        min="{{ min_price_range }}" 
+                                        max="{{ max_price_range }}" 
+                                        step="1000"
+                                        placeholder="{{ max_price_range }}"
+                                        value="{{ current_filters.max_price|default:'' }}"
+                                    >
+                                </div>
+                            </div>
+                            <div class="price-slider-wrapper">
+                                <input 
+                                    type="range" 
+                                    id="price-range-slider" 
+                                    class="horizontal-price-slider"
+                                    min="{{ min_price_range }}" 
+                                    max="{{ max_price_range }}" 
+                                    step="1000"
+                                >
+                                <div class="slider-labels">
+                                    <span>{{ min_price_range }}</span>
+                                    <span>{{ max_price_range }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-actions">
+                        <button type="button" class="btn-clear-filters" id="clearFilters">Clear All Filters</button>
+                    </div>
+                </form>
+            </aside>
+            
+            <!-- Product Grid Section -->
+            <div class="products-content">
+                <!-- Toolbar: Sort, Search and Results Count -->
+                <div class="products-toolbar">
+                    <form class="products-search-form" action="{% url 'products:index' %}" method="get" role="search">
+                        <input type="search" name="search" value="{{ current_filters.search|default:'' }}" placeholder="Search tyres..." aria-label="Search tyres" class="products-search-input">
+                        <button type="submit" class="products-search-btn" aria-label="Search"><i class="fas fa-search"></i></button>
+                        {% for key, value in current_filters.items %}
+                        {% if key != 'search' and value %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+                        {% endfor %}
+                    </form>
+                    <div class="results-count">
+                        <span id="resultsCount">Showing {{ tyres.start_index|default:0 }}-{{ tyres.end_index|default:0 }} of {{ total_count }} tyres</span>
+                    </div>
+                    <div class="sort-options">
+                        <label for="sort-select">Sort by:</label>
+                        <select id="sort-select" name="sort" class="sort-select">
+                            <option value="best_match" {% if current_filters.sort == 'best_match' %}selected{% endif %}>Best Match</option>
+                            <option value="price_low" {% if current_filters.sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_high" {% if current_filters.sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                            <option value="rating" {% if current_filters.sort == 'rating' %}selected{% endif %}>Customer Rating</option>
+                            <option value="popular" {% if current_filters.sort == 'popular' %}selected{% endif %}>Most Popular</option>
+                        </select>
+                    </div>
+                    <button class="btn-toggle-filters" id="toggleFilters" aria-label="Toggle filters">
+                        <i class="fas fa-filter"></i> Filters
+                    </button>
+                </div>
+                
+                <!-- Product Grid -->
+                <div class="products-grid" id="productsGrid">
+                    {% for tyre in tyres %}
+                    <div class="tyre-card">
+                        {% if tyre.is_on_sale %}
+                        <div class="badge-sale">
+                            {% if tyre.get_discount_percentage > 0 %}
+                                Save {{ tyre.get_discount_percentage }}%
+                            {% else %}
+                                Sale
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% if tyre.is_featured %}
+                        <div class="badge-featured">Featured</div>
+                        {% endif %}
+                        
+                        <a href="{{ tyre.get_absolute_url }}" class="tyre-image-link">
+                            <img src="{{ tyre.main_image.url }}" alt="{{ tyre.name }}" loading="lazy">
+                        </a>
+                        
+                        <div class="product-info">
+                            <h3 class="product-name product-name-tyre">
+                                <a href="{{ tyre.get_absolute_url }}">
+                                    <span class="product-brand">{{ tyre.brand_name }}</span>
+                                    <span class="product-size">{{ tyre.get_size_display }}</span>
+                                </a>
+                            </h3>
+                            
+                            <!-- Price of 1 Tyre -->
+                            <div class="product-price">{{ tyre.get_current_price|format_pkr }} <span class="price-per">per tyre</span></div>
+                            
+                            <!-- Product Actions -->
+                            <div class="product-actions-row">
+                                <a href="{{ tyre.get_absolute_url }}" class="product-details-link">Product Details</a>
+                                <button type="button" class="btn-add-to-cart" 
+                                        data-tyre-id="{{ tyre.id }}"
+                                        data-product-name="{{ tyre.name|escapejs }}"
+                                        data-product-price="{{ tyre.get_current_price }}"
+                                        data-selected-quantity="1">
+                                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="no-results">
+                        <i class="fas fa-search"></i>
+                        <h3>No tyres found</h3>
+                        <p>Try adjusting your filters or search criteria</p>
+                        <button class="btn-clear-filters" onclick="clearAllFilters()">Clear All Filters</button>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                {% if tyres.has_other_pages %}
+                <div class="pagination">
+                    {% if tyres.has_previous %}
+                    <a href="?page={{ tyres.previous_page_number }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </a>
+                    {% endif %}
+                    
+                    <div class="page-numbers">
+                        {% for num in tyres.paginator.page_range %}
+                        {% if tyres.number == num %}
+                        <span class="page-number active">{{ num }}</span>
+                        {% elif num > tyres.number|add:'-3' and num < tyres.number|add:'3' %}
+                        <a href="?page={{ num }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-number">{{ num }}</a>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    
+                    {% if tyres.has_next %}
+                    <a href="?page={{ tyres.next_page_number }}{% for key, value in current_filters.items %}{% if value %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+</div>
+</section>
+
+<!-- Tyre Selection Modal -->
+<div class="tyre-selection-modal" id="tyreSelectionModal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+        <button class="modal-close" id="closeModal" aria-label="Close modal">×</button>
+        
+        <div class="modal-product-image">
+            <img id="modalProductImage" src="" alt="" />
+        </div>
+        
+        <div class="modal-product-name" id="modalProductName"></div>
+        <div class="modal-product-size" id="modalProductSize"></div>
+        
+        <form id="tyreQuantityForm" action="#" method="get">
+            <input type="hidden" name="tyre-id" id="modalTyreId" value="" />
+            
+            <div class="quantity-options" id="quantityOptions">
+                <!-- Quantity options will be populated by JavaScript -->
+            </div>
+            
+            <div class="modal-actions">
+                <a href="#" class="btn-product-details" id="modalProductDetails">Product Details</a>
+                <button type="submit" class="btn-add-to-cart" id="addToCartBtn" disabled>Add to cart</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'products/js/products.js' %}"></script>
+{% endblock %}

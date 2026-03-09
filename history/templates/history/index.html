@@ -1,0 +1,76 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Our History - The Tyre Experts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'history/css/history.css' %}">
+<link rel="stylesheet" href="{% static 'history/css/history-redesign.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section - Same structure as About, Products, etc. -->
+<section class="history-hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1 class="hero-title">Our History</h1>
+        <p class="hero-subtitle">The journey of our tyre legacy since 2016</p>
+        <div class="hero-divider"></div>
+    </div>
+</section>
+
+<!-- Timeline Section -->
+<section class="timeline-section">
+    <div class="container">
+        <div class="timeline-container">
+            <!-- Vertical Center Line -->
+            <div class="timeline-line"></div>
+            
+            <!-- Timeline Items -->
+            {% for milestone in milestones %}
+            <div class="timeline-item {% if forloop.counter|divisibleby:2 %}right{% else %}left{% endif %}">
+                <!-- Year Badge on Center Line -->
+                <div class="timeline-year-badge">
+                    <span class="year-number">{{ milestone.year }}</span>
+                </div>
+                
+                <!-- Text Content Card -->
+                <div class="timeline-text-card">
+                    <div class="year-badge-in-card">{{ milestone.year }}</div>
+                    <h3 class="timeline-title">{{ milestone.title }}</h3>
+                    <p class="timeline-description">{{ milestone.description|linebreaks }}</p>
+                </div>
+                
+                <!-- Image Card -->
+                {% if milestone.image %}
+                <div class="timeline-image-card">
+                    <div class="timeline-image-wrapper">
+                        <img src="{{ milestone.image.url }}" alt="{{ milestone.title }}" class="timeline-image" />
+                        <div class="image-caption">{{ milestone.title }}</div>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Placeholder for images without upload -->
+                <div class="timeline-image-card">
+                    <div class="timeline-image-wrapper">
+                        <div class="placeholder-image">
+                            <i class="fas fa-image"></i>
+                            <p>Image Coming Soon</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Connecting Lines from Center -->
+                <div class="timeline-connector timeline-connector-left"></div>
+                <div class="timeline-connector timeline-connector-right"></div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'history/js/history.js' %}"></script>
+{% endblock %}

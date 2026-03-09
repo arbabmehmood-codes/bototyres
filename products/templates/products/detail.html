@@ -1,0 +1,247 @@
+{% extends 'base/base.html' %}
+{% load static format_filters %}
+
+{% block title %}{{ tyre.brand_name }} {{ tyre.name }} - {{ tyre.get_size_display }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'products/css/products.css' %}">
+<link rel="stylesheet" href="{% static 'products/css/detail.css' %}">
+<link rel="stylesheet" href="{% static 'products/css/detail-redesign.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="container">{% include 'base/breadcrumb.html' with breadcrumbs=breadcrumbs %}</div>
+{% endblock %}
+{% block content %}
+<!-- Product Detail Section -->
+<section class="product-detail">
+    <div class="container">
+        <div class="detail-layout">
+            <!-- Product Images -->
+            <div class="product-images">
+                <div class="main-image">
+                    <img src="{{ tyre.main_image.url }}" alt="{{ tyre.brand_name }} {{ tyre.name }}" id="mainProductImage">
+                </div>
+                {% if tyre.images.all %}
+                <div class="image-thumbnails">
+                    <div class="thumbnail active" data-image="{{ tyre.main_image.url }}">
+                        <img src="{{ tyre.main_image.url }}" alt="Main">
+                    </div>
+                    {% for image in tyre.images.all %}
+                    <div class="thumbnail" data-image="{{ image.image.url }}">
+                        <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:tyre.name }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Product Info -->
+            <div class="product-info" data-tyre-id="{{ tyre.id }}">
+                <h1 class="product-title">{{ tyre.name }}</h1>
+                
+                {% if tyre.review_count > 0 %}
+                <div class="product-rating">
+                    <div class="stars">
+                        {% for star in tyre.get_rating_stars %}
+                        {% if star %}
+                        <i class="fas fa-star"></i>
+                        {% else %}
+                        <i class="far fa-star"></i>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="rating-text">{{ tyre.average_rating|floatformat:1 }} ({{ tyre.review_count }} reviews)</span>
+                </div>
+                {% endif %}
+                
+                <div class="product-size">
+                    {{ tyre.get_core_size_display }}
+                </div>
+                
+                <!-- Pricing -->
+                <div class="product-pricing">
+                    {% if tyre.is_on_sale and tyre.sale_price %}
+                    <div class="price-old">{{ tyre.list_price|format_pkr }}</div>
+                    <div class="price-current">{{ tyre.get_current_price|format_pkr }}</div>
+                    {% if tyre.get_discount_percentage > 0 %}
+                    <div class="price-save">Save {{ tyre.get_discount_percentage }}%</div>
+                    {% endif %}
+                    {% else %}
+                    <div class="price-current">{{ tyre.get_current_price|format_pkr }}</div>
+                    {% endif %}
+                </div>
+                
+                <!-- Stock Status -->
+                <div class="product-stock {{ tyre.get_stock_status|lower|cut:' '|cut:'('|cut:')' }}">
+                    <i class="fas fa-{% if tyre.is_in_stock and tyre.stock_quantity > 0 %}check-circle{% else %}times-circle{% endif %}"></i>
+                    {{ tyre.get_stock_status }}
+                </div>
+                
+                <!-- Fitting Options -->
+                <div class="fitting-options">
+                    <div class="fitting-options-list">
+                        <label class="fitting-option-card">
+                            <input type="radio" name="fitting_option" value="tyre_only" checked>
+                            <div class="option-content">
+                                <div class="option-title">Tyre Only</div>
+                                <div class="option-price">{{ tyre.get_current_price|format_pkr }}</div>
+                            </div>
+                        </label>
+                        <label class="fitting-option-card">
+                            <input type="radio" name="fitting_option" value="fitted">
+                            <div class="option-content">
+                                <div class="option-title">Onsite Fitted</div>
+                                <div class="option-price">{% if service_zones %}{{ tyre.get_current_price|add:service_zones.0.fixed_price|format_pkr }}{% else %}{{ tyre.get_fitted_price|format_pkr }}{% endif %} <small class="fitting-note">(fixed fitting)</small></div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <!-- If fitted option selected, show zone selector -->
+                    <div class="garage-selector" id="garageSelector" style="display: none;">
+                        <label for="fitting_zone">Select Service Zone in Lahore:</label>
+                        <select id="fitting_zone" name="fitting_zone" required>
+                            <option value="">Choose a service zone...</option>
+                            {% for zone in service_zones %}
+                            <option value="{{ zone.id }}" data-slug="{{ zone.slug }}" data-price="{{ zone.price_per_tyre }}">
+                                {{ zone.name }} (₨{{ zone.fixed_price|floatformat:0 }} fixed)
+                            </option>
+                            {% endfor %}
+                        </select>
+                        
+                        <div id="innerLocationContainer" style="display: none; margin-top: 15px;">
+                            <label for="inner_location">Select Location:</label>
+                            <select id="inner_location" name="inner_location">
+                                <option value="">Choose a location...</option>
+                            </select>
+                        </div>
+                        
+                        <div id="otherLocationContainer" style="display: none; margin-top: 15px;">
+                            <label for="fitting_location_other">Enter your location:</label>
+                            <input type="text" id="fitting_location_other" name="fitting_location_other" placeholder="Type your address or area..." maxlength="500">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Add to Cart -->
+                <div class="product-actions">
+                    <button class="btn-add-to-cart" id="addToCart" data-tyre-id="{{ tyre.id }}">
+                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Product Details Tabs -->
+        <div class="product-tabs">
+            <div class="tab-nav">
+                <button class="tab-button active" data-tab="description">Description</button>
+                <button class="tab-button" data-tab="specifications">Specifications</button>
+                <button class="tab-button" data-tab="reviews">Reviews ({{ tyre.review_count }})</button>
+            </div>
+            
+            <div class="tab-content active" id="tab-description">
+                <div class="tab-pane">
+                    {% if tyre.full_description %}
+                    <div class="description-text">{{ tyre.full_description|linebreaks }}</div>
+                    {% else %}
+                    <p>{{ tyre.short_description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="tab-content" id="tab-specifications">
+                <div class="tab-pane">
+                    <table class="specs-table">
+                        <tr>
+                            <td>Size</td>
+                            <td>{{ tyre.get_core_size_display }}</td>
+                        </tr>
+                        {% if tyre.fuel_efficiency %}
+                        <tr><td>Fuel Efficiency</td><td>{{ tyre.fuel_efficiency }}</td></tr>
+                        {% endif %}
+                        {% if tyre.wet_grip %}
+                        <tr><td>Wet Grip</td><td>{{ tyre.wet_grip }}</td></tr>
+                        {% endif %}
+                        {% if tyre.noise_db %}
+                        <tr><td>Noise</td><td>{{ tyre.noise_db }} dB</td></tr>
+                        {% endif %}
+                        {% if tyre.is_run_flat or tyre.is_eco or tyre.is_sport %}
+                        <tr>
+                            <td>Features</td>
+                            <td>
+                                {% if tyre.is_run_flat %}Run Flat{% endif %}
+                                {% if tyre.is_eco %}{% if tyre.is_run_flat %} • {% endif %}Eco{% endif %}
+                                {% if tyre.is_sport %}{% if tyre.is_run_flat or tyre.is_eco %} • {% endif %}Sport{% endif %}
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="tab-reviews">
+                <div class="tab-pane">
+                    <h3>Customer Reviews</h3>
+                    {% if reviews %}
+                    <div class="reviews-list">
+                        {% for review in reviews %}
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="review-author">{{ review.name }}</div>
+                                <div class="review-rating">
+                                    {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                    <i class="fas fa-star"></i>
+                                    {% else %}
+                                    <i class="far fa-star"></i>
+                                    {% endif %}
+                                    {% endfor %}
+                                </div>
+                                {% if review.is_verified_purchase %}
+                                <span class="verified-badge">Verified Purchase</span>
+                                {% endif %}
+                            </div>
+                            <div class="review-title">{{ review.title }}</div>
+                            <div class="review-text">{{ review.review_text|linebreaks }}</div>
+                            <div class="review-date">{{ review.created_at|date:"F d, Y" }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p>No reviews yet. Be the first to review this product!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        {% if related_tyres %}
+        <div class="related-products">
+            <h2>You May Also Like</h2>
+            <div class="products-grid">
+                {% for related_tyre in related_tyres %}
+                <div class="tyre-card">
+                    <a href="{{ related_tyre.get_absolute_url }}" class="tyre-image-link">
+                        <img src="{{ related_tyre.main_image.url }}" alt="{{ related_tyre.brand_name }} {{ related_tyre.name }}">
+                    </a>
+                    <div class="tyre-brand">{{ related_tyre.brand_name }}</div>
+                    <h3 class="tyre-name">
+                        <a href="{{ related_tyre.get_absolute_url }}">{{ related_tyre.name }}</a>
+                    </h3>
+                    <div class="tyre-size">{{ related_tyre.get_size_display }}</div>
+                    <div class="tyre-pricing">
+                        <div class="price-current">{{ related_tyre.get_current_price|format_pkr }}</div>
+                    </div>
+                    <a href="{{ related_tyre.get_absolute_url }}" class="btn-select">VIEW</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'products/js/detail.js' %}"></script>
+{% endblock %}

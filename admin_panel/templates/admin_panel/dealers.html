@@ -1,0 +1,62 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}Dealers Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-map-marker-alt"></i> Dealers Management</h2>
+    <a href="{% url 'admin_panel:add_dealer' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add New Dealer
+    </a>
+</div>
+
+<div class="content-card">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Coordinates</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dealer in dealers %}
+                <tr>
+                    <td><strong>{{ dealer.latitude }}, {{ dealer.longitude }}</strong></td>
+                    <td>{{ dealer.latitude }}</td>
+                    <td>{{ dealer.longitude }}</td>
+                    <td>
+                        {% if dealer.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ dealer.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_dealer' dealer.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_dealer' dealer.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No dealers found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

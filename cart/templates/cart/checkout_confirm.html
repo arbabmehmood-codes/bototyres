@@ -1,0 +1,344 @@
+{% extends 'base/base.html' %}
+{% load static format_filters %}
+
+{% block title %}Order Confirmation - The Tyre Experts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'cart/css/cart.css' %}">
+<style>
+.confirm-container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.confirm-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.confirm-header h1 {
+    font-size: 2rem;
+    color: #000;
+    margin-bottom: 0.5rem;
+}
+
+.confirm-content {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border: 2px solid #e0e0e0;
+}
+
+.info-section {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.info-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.info-section h2 {
+    font-size: 1.5rem;
+    color: #000;
+    margin-bottom: 1rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.info-item {
+    padding: 0.75rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.info-item label {
+    display: block;
+    font-size: 0.875rem;
+    color: #666;
+    margin-bottom: 0.25rem;
+}
+
+.info-item .value {
+    font-size: 1rem;
+    color: #000;
+    font-weight: 600;
+}
+
+.order-items {
+    margin-top: 1rem;
+}
+
+.order-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.order-item:last-child {
+    border-bottom: none;
+}
+
+.order-item-image {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.order-item-details {
+    flex: 1;
+}
+
+.order-item-name {
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 0.25rem;
+}
+
+.order-item-info {
+    font-size: 0.875rem;
+    color: #666;
+}
+
+.summary-totals {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid #e0e0e0;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    color: #333;
+}
+
+.summary-row.total {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #000;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 2px solid #e0e0e0;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.btn {
+    padding: 0.875rem 1.75rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #FFA500 0%, #FF9F00 100%);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #FF9F00 0%, #FF8C00 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(255, 165, 0, 0.4);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: #fff;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+}
+
+.form-help-text {
+    font-size: 0.875rem;
+    color: #666;
+    margin-bottom: 1rem;
+}
+
+.required { color: #FFA500; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+{% if show_fitting_section %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var zoneSelect = document.getElementById('fitting_zone');
+    var otherContainer = document.getElementById('otherLocationContainer');
+    var otherInput = document.getElementById('fitting_location_other');
+    function toggleOther() {
+        var opt = zoneSelect && zoneSelect.options[zoneSelect.selectedIndex];
+        var slug = opt ? opt.getAttribute('data-slug') : null;
+        if (slug === 'other') {
+            if (otherContainer) otherContainer.style.display = 'block';
+            if (otherInput) otherInput.setAttribute('required', 'required');
+        } else {
+            if (otherContainer) otherContainer.style.display = 'none';
+            if (otherInput) { otherInput.removeAttribute('required'); otherInput.value = ''; }
+        }
+    }
+    if (zoneSelect && otherContainer) {
+        zoneSelect.addEventListener('change', toggleOther);
+        toggleOther();
+    }
+});
+</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="confirm-container">
+    <div class="confirm-header">
+        <h1>Order Confirmation</h1>
+        <p>Please review your order details</p>
+    </div>
+
+    <div class="confirm-content">
+        <div class="info-section">
+            <h2>Customer Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Name</label>
+                    <div class="value">{{ user_name }}</div>
+                </div>
+                <div class="info-item">
+                    <label>Email</label>
+                    <div class="value">{{ user_email }}</div>
+                </div>
+                <div class="info-item">
+                    <label>Phone Number</label>
+                    <div class="value">{{ phone_number }}</div>
+                </div>
+                <div class="info-item">
+                    <label>Delivery Address</label>
+                    <div class="value">{{ address }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>Order Items</h2>
+            <div class="order-items">
+                {% for item in cart_items %}
+                <div class="order-item">
+                    <img src="{{ item.tyre.main_image.url }}" alt="{{ item.tyre.name }}" class="order-item-image">
+                    <div class="order-item-details">
+                        <div class="order-item-name">{{ item.tyre.name }}</div>
+                        <div class="order-item-info">Quantity: {{ item.quantity }}</div>
+                        {% if item.include_fitting %}
+                        <div class="order-item-info">With Fitting{% if is_session_cart and item.fitting_zone %} – {{ item.fitting_zone.name }}{% if item.fitting_location_other %} ({{ item.fitting_location_other }}){% endif %}{% elif not is_session_cart and item.fitting_zone %} – {{ item.fitting_zone.name }}{% if item.fitting_location_other %} ({{ item.fitting_location_other }}){% endif %}{% endif %}</div>
+                        {% endif %}
+                        <div class="order-item-info">
+                            {% if item.item_total_with_fitting %}{{ item.item_total_with_fitting|format_pkr }}{% else %}{{ item.get_total_price_with_fitting|format_pkr }}{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="summary-totals">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span>{{ total_price|format_pkr }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Fitting:</span>
+                    <span>{{ fitting_total|format_pkr }}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span>{{ total_price_with_fitting|format_pkr }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if show_fitting_section %}
+        <div class="info-section fitting-location-section">
+            <h2>{% if has_fitting_items %}Fitting Location{% else %}Add Onsite Fitting?{% endif %}</h2>
+            <p class="form-help-text">{% if has_fitting_items %}Select the service zone where you want tyres fitted.{% else %}Add onsite fitting to your order by selecting a service zone.{% endif %}</p>
+            <form method="post" action="{% url 'orders:place_order' %}" id="placeOrderForm">
+                {% csrf_token %}
+                <input type="hidden" name="payment_method" value="{{ payment_method }}">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label for="fitting_zone">Service Zone {% if has_fitting_items %}<span class="required">*</span>{% endif %}</label>
+                    <select id="fitting_zone" name="fitting_zone_id" class="form-control" {% if has_fitting_items %}required{% endif %} style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 0.95rem;">
+                        <option value="">Choose a service zone...</option>
+                        {% for zone in service_zones %}
+                        <option value="{{ zone.id }}" data-slug="{{ zone.slug }}" {% if current_fitting_zone_id == zone.id %}selected{% endif %}>{{ zone.name }} – ₨{{ zone.fixed_price|floatformat:0 }} (fixed)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div id="otherLocationContainer" class="form-group" style="display: none; margin-bottom: 1rem;">
+                    <label for="fitting_location_other">Enter your location:</label>
+                    <input type="text" id="fitting_location_other" name="fitting_location_other" class="form-control" placeholder="Type your address or area..." maxlength="500" value="{{ current_fitting_location_other }}" style="width: 100%; padding: 0.75rem 1rem; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 0.95rem;">
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="info-section">
+            <h2>Payment Information</h2>
+            <div class="info-item">
+                <label>Payment Method</label>
+                <div class="value">
+                    {% if payment_method == 'cash_on_delivery' %}
+                        Cash on Delivery
+                    {% else %}
+                        Online Payment
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="{% url 'cart:checkout' %}" class="btn btn-secondary">Edit Information</a>
+            {% if show_fitting_section %}
+            <button type="submit" form="placeOrderForm" class="btn btn-primary">Place Order</button>
+            {% else %}
+            <form method="post" action="{% url 'orders:place_order' %}" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="payment_method" value="{{ payment_method }}">
+                <button type="submit" class="btn btn-primary">Place Order</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,193 @@
+/* ============================================
+   FOOTER REDESIGN - Dark Premium Theme
+   ============================================ */
+
+footer {
+    background: linear-gradient(135deg, #111827 0%, #1F2937 100%);
+    color: var(--dark-text);
+    padding: var(--spacing-2xl) 0 var(--spacing-md);
+    margin-top: auto;
+    border-top: none;
+}
+
+footer .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-lg);
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+}
+
+.footer-section h3 {
+    color: var(--bg-white);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    margin-bottom: var(--spacing-md);
+    position: relative;
+    padding-bottom: var(--spacing-xs);
+}
+
+.footer-section h3::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 50px;
+    height: 3px;
+    background-color: var(--primary-orange);
+    border-radius: var(--radius-full);
+}
+
+.footer-section p {
+    color: var(--dark-text);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    margin-bottom: var(--spacing-sm);
+}
+
+.footer-section ul {
+    list-style: none;
+    padding: 0;
+}
+
+.footer-section ul li {
+    margin-bottom: var(--spacing-xs);
+}
+
+.footer-section ul li a {
+    color: var(--dark-text);
+    text-decoration: none;
+    font-size: var(--text-sm);
+    transition: var(--transition-all);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    position: relative;
+    padding-left: 0;
+}
+
+.footer-section ul li a::before {
+    content: '→';
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: var(--transition-all);
+    color: var(--primary-orange);
+}
+
+.footer-section ul li a:hover {
+    color: var(--primary-orange);
+    padding-left: var(--spacing-sm);
+}
+
+.footer-section ul li a:hover::before {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Social Media Links */
+.social-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.social-link {
+    color: var(--dark-text);
+    text-decoration: none;
+    padding: var(--spacing-xs) 0;
+    transition: var(--transition-all);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    font-size: var(--text-sm);
+    border-radius: var(--radius-md);
+}
+
+.social-link svg {
+    width: 20px;
+    height: 20px;
+    transition: var(--transition-all);
+}
+
+.social-link:hover {
+    color: var(--primary-orange);
+    transform: translateX(5px);
+}
+
+.social-link:hover svg {
+    fill: var(--primary-orange);
+    transform: scale(1.1);
+}
+
+/* Footer Bottom */
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: var(--spacing-md);
+    text-align: center;
+    color: var(--dark-text);
+    font-size: var(--text-sm);
+}
+
+.footer-bottom p {
+    margin: 0;
+    opacity: 0.8;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .footer-content {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--spacing-lg);
+    }
+}
+
+@media (max-width: 768px) {
+    footer {
+        padding: var(--spacing-xl) 0 var(--spacing-md);
+    }
+    
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-lg);
+        margin-bottom: var(--spacing-md);
+    }
+    
+    .footer-section {
+        text-align: center;
+    }
+    
+    .footer-section h3::after {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    
+    .footer-section ul {
+        display: inline-block;
+        text-align: left;
+    }
+    
+    .social-links {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--spacing-md);
+    }
+    
+    .social-link {
+        padding: var(--spacing-sm) var(--spacing-md);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius-md);
+    }
+    
+    .social-link:hover {
+        border-color: var(--primary-orange);
+        background-color: rgba(249, 115, 22, 0.1);
+    }
+}
+

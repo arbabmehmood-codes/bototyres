@@ -1,0 +1,65 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Dealers Location - The Tyre Experts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="stylesheet" href="{% static 'dealers/css/dealers.css' %}">
+<link rel="stylesheet" href="{% static 'dealers/css/dealers-redesign.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="dealers-location-container">
+    <div class="dealers-header">
+        <h1>Find Our Dealers</h1>
+    </div>
+    
+    <div class="map-container">
+        <div id="dealers-map">
+            <div class="map-loading" id="map-loading">
+                <div class="spinner"></div>
+                <p>Loading map...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification Container -->
+<div id="toast-notification" class="toast-notification">
+    <i class="fas fa-info-circle"></i>
+    <span id="toast-message"></span>
+</div>
+
+{{ dealers_json|json_script:"dealers-data" }}
+{% if map_bounds %}
+{{ map_bounds|json_script:"map-bounds" }}
+{% endif %}
+{% if error_message %}
+{{ error_message|json_script:"error-message" }}
+{% endif %}
+<script>
+    // Pass dealers data and map configuration to JavaScript
+    const dealersDataElement = document.getElementById('dealers-data');
+    if (dealersDataElement) {
+        window.dealersData = JSON.parse(dealersDataElement.textContent);
+    }
+    
+    // Pass map bounds if available
+    const mapBoundsElement = document.getElementById('map-bounds');
+    if (mapBoundsElement) {
+        window.mapBounds = JSON.parse(mapBoundsElement.textContent);
+    }
+    
+    // Error message if available
+    const errorMessageElement = document.getElementById('error-message');
+    if (errorMessageElement) {
+        window.pageError = JSON.parse(errorMessageElement.textContent);
+    }
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{% static 'dealers/js/dealers.js' %}"></script>
+{% endblock %}

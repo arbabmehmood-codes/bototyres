@@ -1,0 +1,73 @@
+{% extends 'base/base.html' %}
+{% load static format_filters %}
+
+{% block title %}My Orders - The Tyre Experts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'orders/css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="orders-list-container">
+    <div class="orders-header">
+        <h1>My Orders</h1>
+    </div>
+
+    {% if orders %}
+    <div class="orders-list">
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-card-header">
+                <div class="order-card-info">
+                    <h3>Order #{{ order.order_number }}</h3>
+                    <p class="order-date">{{ order.created_at|date:"F d, Y" }} at {{ order.created_at|time:"g:i A" }}</p>
+                </div>
+                <div class="order-status status-{{ order.status }}">{{ order.get_status_display }}</div>
+            </div>
+            <div class="order-card-body">
+                <div class="order-summary">
+                    <div class="summary-item">
+                        <span class="label">Items:</span>
+                        <span class="value">{{ order.items.count }} item{{ order.items.count|pluralize }}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Total:</span>
+                        <span class="value">{{ order.total_amount|format_pkr }}</span>
+                    </div>
+                    {% if order.fitting_location_display %}
+                    <div class="summary-item">
+                        <span class="label">Fitting:</span>
+                        <span class="value">{{ order.fitting_location_display }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="summary-item">
+                        <span class="label">Payment:</span>
+                        <span class="value">{{ order.get_payment_method_display }}</span>
+                    </div>
+                </div>
+                <div class="order-items-preview">
+                    {% for item in order.items.all|slice:":3" %}
+                    <span class="item-preview">{{ item.quantity }}x {{ item.tyre_name }}</span>
+                    {% endfor %}
+                    {% if order.items.count > 3 %}
+                    <span class="item-preview">+ {{ order.items.count|add:"-3" }} more</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="order-card-footer">
+                <a href="{% url 'orders:order_detail' order.order_number %}" class="btn-view">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-orders">
+        <i class="fas fa-shopping-bag"></i>
+        <h2>No Orders Yet</h2>
+        <p>You haven't placed any orders yet. Start shopping to see your orders here.</p>
+        <a href="{% url 'products:index' %}" class="btn btn-primary">Browse Products</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

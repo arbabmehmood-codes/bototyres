@@ -1,0 +1,78 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}Orders Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-shopping-cart"></i> Orders Management</h2>
+</div>
+
+<div class="content-card">
+    <!-- Filter -->
+    <div class="filter-tabs">
+        <a href="{% url 'admin_panel:orders' %}" class="tab {% if not status_filter %}active{% endif %}">
+            All ({{ orders.count }})
+        </a>
+        <a href="{% url 'admin_panel:orders' %}?status=pending" class="tab {% if status_filter == 'pending' %}active{% endif %}">
+            Pending
+        </a>
+        <a href="{% url 'admin_panel:orders' %}?status=confirmed" class="tab {% if status_filter == 'confirmed' %}active{% endif %}">
+            Confirmed
+        </a>
+        <a href="{% url 'admin_panel:orders' %}?status=processing" class="tab {% if status_filter == 'processing' %}active{% endif %}">
+            Processing
+        </a>
+        <a href="{% url 'admin_panel:orders' %}?status=delivered" class="tab {% if status_filter == 'delivered' %}active{% endif %}">
+            Delivered
+        </a>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Order Number</th>
+                    <th>Customer Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Payment Method</th>
+                    <th>Total Amount</th>
+                    <th>Order Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><strong>{{ order.order_number }}</strong></td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.customer_email }}</td>
+                    <td>{{ order.customer_phone }}</td>
+                    <td>
+                        <span class="badge badge-{{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ order.get_payment_method_display }}</td>
+                    <td><strong>₨{{ order.total_amount|floatformat:2 }}</strong></td>
+                    <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <a href="{% url 'admin_panel:order_detail' order.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-eye"></i> Details
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center">No orders found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

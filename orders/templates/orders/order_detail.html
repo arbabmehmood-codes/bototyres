@@ -1,0 +1,129 @@
+{% extends 'base/base.html' %}
+{% load static format_filters %}
+
+{% block title %}Order #{{ order.order_number }} - The Tyre Experts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'orders/css/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="order-detail-container">
+    <div class="order-header">
+        <h1>Order Details</h1>
+        <div class="order-number">Order #{{ order.order_number }}</div>
+        <div class="order-status status-{{ order.status }}">{{ order.get_status_display }}</div>
+    </div>
+
+    <div class="order-content">
+        <div class="info-section">
+            <h2>Order Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Order Number</label>
+                    <div class="value">{{ order.order_number }}</div>
+                </div>
+                <div class="info-item">
+                    <label>Order Date</label>
+                    <div class="value">{{ order.created_at|date:"F d, Y" }} at {{ order.created_at|time:"g:i A" }}</div>
+                </div>
+                <div class="info-item">
+                    <label>Payment Method</label>
+                    <div class="value">{{ order.get_payment_method_display }}</div>
+                </div>
+                <div class="info-item">
+                    <label>Payment Received</label>
+                    <div class="value status-{% if order.payment_received %}delivered{% else %}pending{% endif %}">
+                        {% if order.payment_received %}Yes{% else %}No{% endif %}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <label>Order Status</label>
+                    <div class="value status-{{ order.status }}">{{ order.get_status_display }}</div>
+                </div>
+            </div>
+        </div>
+
+        {% if fitting_location %}
+        <div class="info-section">
+            <h2>Fitting Location</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Service Zone</label>
+                    <div class="value">{{ fitting_location }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="info-section">
+            <h2>Customer Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Name</label>
+                    <div class="value">{{ order.customer_name }}</div>
+                </div>
+                <div class="info-item">
+                    <label>Email</label>
+                    <div class="value">{{ order.customer_email }}</div>
+                </div>
+                <div class="info-item">
+                    <label>Phone Number</label>
+                    <div class="value">{{ order.customer_phone }}</div>
+                </div>
+                <div class="info-item">
+                    <label>Delivery Address</label>
+                    <div class="value">{{ order.delivery_address }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>Order Items</h2>
+            <div class="order-items">
+                {% for item in order.items.all %}
+                <div class="order-item">
+                    {% if item.tyre and item.tyre.main_image %}
+                    <img src="{{ item.tyre.main_image.url }}" alt="{{ item.tyre_name }}" class="order-item-image">
+                    {% endif %}
+                    <div class="order-item-details">
+                        <div class="order-item-name">{{ item.tyre_name }}</div>
+                        <div class="order-item-info">Quantity: {{ item.quantity }}</div>
+                        {% if item.include_fitting %}
+                        <div class="order-item-info">With Fitting{% if item.fitting_zone_name %} – {{ item.fitting_zone_name }}{% if item.fitting_location_other %} ({{ item.fitting_location_other }}){% endif %}{% endif %}</div>
+                        {% endif %}
+                        <div class="order-item-info">
+                            Unit Price: {{ item.unit_price|format_pkr }}
+                        </div>
+                        <div class="order-item-info">
+                            Total: {{ item.item_total|format_pkr }}{% if item.include_fitting %} + {{ item.fitting_price|format_pkr }} (fitting){% endif %} = {{ item.item_total|add:item.fitting_price|format_pkr }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="summary-totals">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span>{{ order.subtotal|format_pkr }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Fitting:</span>
+                    <span>{{ order.fitting_total|format_pkr }}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span>{{ order.total_amount|format_pkr }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="{% url 'orders:order_list' %}" class="btn btn-secondary">Back to Orders</a>
+            <a href="{% url 'products:index' %}" class="btn btn-primary">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

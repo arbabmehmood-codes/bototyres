@@ -1,0 +1,55 @@
+{% extends 'base/base.html' %}
+{% load static format_filters %}
+
+{% block title %}My Profile - {{ user.get_full_name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'user_profile/css/user_profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="user-dashboard">
+    <div class="container">
+        <h1>Welcome, {{ user.first_name }}!</h1>
+
+        <div class="dashboard-sections">
+            <!-- Personal Details Section -->
+            <div class="dashboard-section">
+                <h2>Personal Details</h2>
+                <p><strong>Name:</strong> {{ user.get_full_name }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Phone Number:</strong> {% if user.profile.phone_number %}{{ user.profile.phone_number }}{% else %}N/A{% endif %}</p>
+                <a href="{% url 'user_profile:edit_profile' %}" class="btn btn-primary">Edit Details</a>
+            </div>
+
+            <!-- Order History Section -->
+            <div class="dashboard-section">
+                <h2>Order History</h2>
+                {% if orders %}
+                    <ul>
+                        {% for order in orders %}
+                            <li>
+                                Order #{{ order.order_number }} - {{ order.created_at|date:"M d, Y" }} - Total: {{ order.total_amount|format_pkr }} - Status: {{ order.get_status_display }}
+                                {% if order.fitting_location_display %} (Fitting: {{ order.fitting_location_display }}){% endif %}
+                                <a href="{% url 'orders:order_detail' order.order_number %}">View Details</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>You haven't placed any orders yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Order Tracking (Placeholder) -->
+            <div class="dashboard-section">
+                <h2>Track My Orders</h2>
+                <p>Feature coming soon! You will be able to track your recent orders here.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'user_profile/js/user_profile.js' %}"></script>
+{% endblock %}

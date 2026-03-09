@@ -1,0 +1,456 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}Home Content Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-home"></i> Home Content Management</h2>
+</div>
+
+<!-- Notification Banner Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h3><i class="fas fa-bell"></i> Notification Banner</h3>
+        <a href="{% url 'admin_panel:add_notification_banner' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Banner
+        </a>
+    </div>
+    <p style="color: var(--secondary-color); margin-bottom: 20px;">Manage notification banners displayed at the top of the homepage.</p>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for banner in notification_banners %}
+                <tr>
+                    <td>{{ banner.message|truncatewords:10 }}</td>
+                    <td>
+                        {% if banner.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_notification_banner' banner.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_notification_banner' banner.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center">No banners found. <a href="{% url 'admin_panel:add_notification_banner' %}">Add your first banner</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Main Slider Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h3><i class="fas fa-images"></i> Main Slider</h3>
+        {% if main_sliders %}
+        <a href="{% url 'admin_panel:edit_main_slider' main_sliders.0.pk %}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> Edit Settings
+        </a>
+        {% endif %}
+    </div>
+    <p style="color: var(--secondary-color); margin-bottom: 20px;">Manage main slider images on the homepage.</p>
+    
+    {% if main_sliders %}
+    <div class="info-box" style="margin-bottom: 20px;">
+        <strong><i class="fas fa-cog"></i> Slider Settings:</strong>
+        <div style="margin-top: 10px; display: flex; gap: 20px; flex-wrap: wrap;">
+            <div>
+                <strong>Status:</strong> 
+                {% if main_sliders.0.is_active %}
+                <span class="badge badge-delivered">Active</span>
+                {% else %}
+                <span class="badge badge-cancelled">Inactive</span>
+                {% endif %}
+            </div>
+            <div>
+                <strong>Interval:</strong> {{ main_sliders.0.slider_interval }}ms
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="section-header" style="margin-top: 20px; margin-bottom: 15px; padding-top: 20px; border-top: 2px solid var(--light-color);">
+        <h4 style="font-size: 18px; margin: 0; font-weight: 600;"><i class="fas fa-image"></i> Slider Images</h4>
+        <a href="{% url 'admin_panel:add_slider_image' %}" class="btn btn-sm btn-primary">
+            <i class="fas fa-plus"></i> Add Image
+        </a>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Title</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for image in slider_images %}
+                <tr>
+                    <td>
+                        {% if image.image %}
+                        <img src="{{ image.image.url }}" alt="{{ image.title }}" style="width: 100px; height: 60px; object-fit: cover; border-radius: 4px;">
+                        {% else %}
+                        <div style="width: 100px; height: 60px; background: #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-image" style="color: #94a3b8; font-size: 24px;"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ image.title|default:"Untitled" }}</strong></td>
+                    <td>{{ image.order }}</td>
+                    <td>
+                        {% if image.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_slider_image' image.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_slider_image' image.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center" style="padding: 40px;">
+                        <i class="fas fa-image" style="font-size: 48px; color: #cbd5e1; margin-bottom: 10px; display: block;"></i>
+                        <p style="color: var(--secondary-color); margin: 0;">No slider images found.</p>
+                        <a href="{% url 'admin_panel:add_slider_image' %}" class="btn btn-primary" style="margin-top: 15px;">
+                            <i class="fas fa-plus"></i> Add Your First Image
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Hot Sales Products Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h3><i class="fas fa-fire"></i> Hot Sales Products</h3>
+        <a href="{% url 'admin_panel:add_hot_sales_product' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Product
+        </a>
+    </div>
+    <p style="color: var(--secondary-color); margin-bottom: 20px;">Manage hot sales products displayed on the homepage.</p>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Product Name</th>
+                    <th>Price</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in hot_sales %}
+                <tr>
+                    <td>
+                        {% if product.tyre and product.tyre.main_image %}
+                        <img src="{{ product.tyre.main_image.url }}" alt="{{ product.get_name }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px;">
+                        {% elif product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.get_name }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px;">
+                        {% else %}
+                        <div style="width: 80px; height: 80px; background: #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-image" style="color: #94a3b8; font-size: 24px;"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ product.get_name }}</strong></td>
+                    <td>₨{{ product.get_price|floatformat:2 }}</td>
+                    <td>{{ product.order }}</td>
+                    <td>
+                        {% if product.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_hot_sales_product' product.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_hot_sales_product' product.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center" style="padding: 40px;">
+                        <i class="fas fa-fire" style="font-size: 48px; color: #cbd5e1; margin-bottom: 10px; display: block;"></i>
+                        <p style="color: var(--secondary-color); margin: 0;">No hot sales products found.</p>
+                        <a href="{% url 'admin_panel:add_hot_sales_product' %}" class="btn btn-primary" style="margin-top: 15px;">
+                            <i class="fas fa-plus"></i> Add Your First Product
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Service Van Images Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h3><i class="fas fa-truck"></i> Service Van Images</h3>
+        <a href="{% url 'admin_panel:add_service_van_image' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Image
+        </a>
+    </div>
+    <p style="color: var(--secondary-color); margin-bottom: 20px;">Manage service van images displayed on the homepage service section.</p>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for image in service_van_images %}
+                <tr>
+                    <td>
+                        {% if image.image %}
+                        <img src="{{ image.image.url }}" alt="{{ image.name }}" style="width: 120px; height: 80px; object-fit: cover; border-radius: 4px;">
+                        {% else %}
+                        <div style="width: 120px; height: 80px; background: #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-image" style="color: #94a3b8; font-size: 24px;"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ image.name|default:"Untitled" }}</strong></td>
+                    <td>{{ image.order }}</td>
+                    <td>
+                        {% if image.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_service_van_image' image.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_service_van_image' image.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center" style="padding: 40px;">
+                        <i class="fas fa-truck" style="font-size: 48px; color: #cbd5e1; margin-bottom: 10px; display: block;"></i>
+                        <p style="color: var(--secondary-color); margin: 0;">No service van images found.</p>
+                        <a href="{% url 'admin_panel:add_service_van_image' %}" class="btn btn-primary" style="margin-top: 15px;">
+                            <i class="fas fa-plus"></i> Add Your First Image
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Tyre Pattern Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h3><i class="fas fa-circle-notch"></i> Tyre Patterns</h3>
+        <a href="{% url 'admin_panel:add_tyre_pattern' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Pattern
+        </a>
+    </div>
+    <p style="color: var(--secondary-color); margin-bottom: 20px;">Manage tyre pattern images displayed on the homepage.</p>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pattern in tyre_patterns %}
+                <tr>
+                    <td>
+                        {% if pattern.image %}
+                        <img src="{{ pattern.image.url }}" alt="{{ pattern.name }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px;">
+                        {% else %}
+                        <div style="width: 80px; height: 80px; background: #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-image" style="color: #94a3b8; font-size: 24px;"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ pattern.name|default:"Untitled" }}</strong></td>
+                    <td>{{ pattern.order }}</td>
+                    <td>
+                        {% if pattern.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_tyre_pattern' pattern.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_tyre_pattern' pattern.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center" style="padding: 40px;">
+                        <i class="fas fa-circle-notch" style="font-size: 48px; color: #cbd5e1; margin-bottom: 10px; display: block;"></i>
+                        <p style="color: var(--secondary-color); margin: 0;">No tyre patterns found.</p>
+                        <a href="{% url 'admin_panel:add_tyre_pattern' %}" class="btn btn-primary" style="margin-top: 15px;">
+                            <i class="fas fa-plus"></i> Add Your First Pattern
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Customer Review Images Section -->
+<div class="content-card">
+    <div class="section-header">
+        <h3><i class="fas fa-star"></i> Customer Review Images</h3>
+        <a href="{% url 'admin_panel:add_customer_review_image' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Image
+        </a>
+    </div>
+    <p style="color: var(--secondary-color); margin-bottom: 20px;">Manage customer review images displayed on the homepage reviews section.</p>
+    
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for image in customer_review_images %}
+                <tr>
+                    <td>
+                        {% if image.image %}
+                        {% if image.image_type == 'tall' %}
+                        <img src="{{ image.image.url }}" alt="{{ image.name }}" style="width: 100px; height: 160px; object-fit: cover; border-radius: 4px;">
+                        {% else %}
+                        <img src="{{ image.image.url }}" alt="{{ image.name }}" style="width: 100px; height: 60px; object-fit: cover; border-radius: 4px;">
+                        {% endif %}
+                        {% else %}
+                        <div style="width: 100px; height: 60px; background: #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-image" style="color: #94a3b8; font-size: 24px;"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ image.name|default:"Untitled" }}</strong></td>
+                    <td>
+                        {% if image.image_type == 'tall' %}
+                        <span class="badge badge-info">Tall (706x1157)</span>
+                        {% else %}
+                        <span class="badge badge-success">Regular (706x456)</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ image.order }}</td>
+                    <td>
+                        {% if image.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_customer_review_image' image.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_customer_review_image' image.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center" style="padding: 40px;">
+                        <i class="fas fa-star" style="font-size: 48px; color: #cbd5e1; margin-bottom: 10px; display: block;"></i>
+                        <p style="color: var(--secondary-color); margin: 0;">No customer review images found.</p>
+                        <a href="{% url 'admin_panel:add_customer_review_image' %}" class="btn btn-primary" style="margin-top: 15px;">
+                            <i class="fas fa-plus"></i> Add Your First Image
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% load format_filters %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #FFA500;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+        }
+        .order-info {
+            background: white;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            border-left: 4px solid #FFA500;
+        }
+        .order-items {
+            background: white;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        .order-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        .summary {
+            background: white;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+        }
+        .total {
+            font-weight: bold;
+            font-size: 1.2em;
+            border-top: 2px solid #FFA500;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Order Confirmation</h1>
+        <p>Thank you for your order!</p>
+    </div>
+    
+    <div class="content">
+        <div class="order-info">
+            <h2>Order Details</h2>
+            <p><strong>Order Number:</strong> {{ order.order_number }}</p>
+            <p><strong>Order Date:</strong> {{ order.created_at|date:"F d, Y" }} at {{ order.created_at|time:"g:i A" }}</p>
+            <p><strong>Payment Method:</strong> {{ order.get_payment_method_display }}</p>
+            <p><strong>Order Status:</strong> {{ order.get_status_display }}</p>
+        </div>
+        
+        <div class="order-info">
+            <h2>Customer Information</h2>
+            <p><strong>Name:</strong> {{ order.customer_name }}</p>
+            <p><strong>Email:</strong> {{ order.customer_email }}</p>
+            <p><strong>Phone:</strong> {{ order.customer_phone }}</p>
+            <p><strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+        </div>
+        
+        <div class="order-items">
+            <h2>Order Items</h2>
+            {% for item in order.items.all %}
+            <div class="order-item">
+                <p><strong>{{ item.quantity }}x {{ item.tyre_name }}</strong></p>
+                {% if item.include_fitting %}
+                <p>With Fitting</p>
+                {% endif %}
+                <p>Unit Price: {{ item.unit_price|format_pkr }} × {{ item.quantity }} = {{ item.item_total|format_pkr }}{% if item.include_fitting %} + Fitting: {{ item.fitting_price|format_pkr }}{% endif %}</p>
+                <p><strong>Item Total: {{ item.get_total_with_fitting|format_pkr }}</strong></p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="summary">
+            <h2>Order Summary</h2>
+            <div class="summary-row">
+                <span>Subtotal:</span>
+                <span>Rs {{ order.subtotal|floatformat:2 }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Fitting:</span>
+                <span>{{ order.fitting_total|format_pkr }}</span>
+            </div>
+            <div class="summary-row total">
+                <span>Total:</span>
+                <span>{{ order.total_amount|format_pkr }}</span>
+            </div>
+        </div>
+        
+        <p>We will process your order and update you on the status. You can track your order status from your account.</p>
+    </div>
+    
+    <div class="footer">
+        <p>Thank you for shopping with The Tyre Experts!</p>
+        <p>If you have any questions, please contact us.</p>
+    </div>
+</body>
+</html>
+

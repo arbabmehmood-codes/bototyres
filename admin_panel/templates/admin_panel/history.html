@@ -1,0 +1,77 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}History Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-left">
+        <h2><i class="fas fa-history"></i> History Milestones</h2>
+    </div>
+    <div class="header-right">
+        <a href="{% url 'admin_panel:add_history_milestone' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Milestone
+        </a>
+    </div>
+</div>
+
+<div class="content-card">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Image</th>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for milestone in milestones %}
+                <tr>
+                    <td><strong>{{ milestone.year }}</strong></td>
+                    <td>{{ milestone.title }}</td>
+                    <td>{{ milestone.description|truncatewords:15 }}</td>
+                    <td>
+                        {% if milestone.image %}
+                        <img src="{{ milestone.image.url }}" alt="{{ milestone.title }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                        {% else %}
+                        <div style="width: 50px; height: 50px; background: #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-image" style="color: #94a3b8;"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>{{ milestone.order }}</td>
+                    <td>
+                        {% if milestone.is_active %}
+                        <span class="badge badge-delivered">Active</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'admin_panel:edit_history_milestone' milestone.pk %}" class="btn btn-sm btn-info">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <form method="post" action="{% url 'admin_panel:delete_history_milestone' milestone.pk %}" style="display: inline;" onsubmit="return confirm('Are you sure?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No milestones found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

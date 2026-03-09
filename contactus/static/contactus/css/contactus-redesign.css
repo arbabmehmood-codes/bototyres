@@ -1,0 +1,223 @@
+/* ============================================
+   CONTACT PAGE REDESIGN - Premium Two Column
+   ============================================ */
+
+.contact-us-container {
+    padding: 0;
+    min-height: 80vh;
+    background-color: var(--bg-light);
+}
+
+/* Header - matches site color scheme */
+.contact-header {
+    text-align: center;
+    padding: var(--spacing-2xl) var(--spacing-lg);
+    padding-top: calc(var(--spacing-2xl) + 100px);
+    background: linear-gradient(135deg, var(--dark-bg) 0%, var(--dark-soft) 100%);
+    color: #FFFFFF;
+    margin-top: -100px;
+}
+
+.contact-header h1 {
+    font-family: var(--font-heading);
+    font-size: var(--text-5xl);
+    font-weight: var(--weight-bold);
+    color: #FFFFFF;
+    margin-bottom: var(--spacing-md);
+}
+
+.contact-header p {
+    font-size: var(--text-lg);
+    color: var(--dark-text);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Content */
+.contact-content {
+    padding: var(--spacing-4xl) var(--spacing-lg);
+}
+
+.contact-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-4xl);
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Contact Info Section - site color scheme (orange accent) */
+.contact-info-section {
+    background: var(--bg-white);
+    color: var(--text-dark);
+    padding: var(--spacing-3xl);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-light);
+}
+
+.contact-info-section h2 {
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    color: var(--text-dark);
+    margin-bottom: var(--spacing-md);
+}
+
+.contact-info-section .info-description {
+    color: var(--text-medium);
+}
+
+.contact-info-item {
+    margin-bottom: var(--spacing-xl);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+}
+
+.contact-info-item .info-icon {
+    background: linear-gradient(135deg, var(--primary-orange) 0%, var(--primary-orange-dark) 100%);
+}
+
+.contact-info-item .info-content h3 {
+    font-family: var(--font-heading);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    color: var(--text-dark);
+}
+
+.contact-info-item .info-content p,
+.contact-info-item .info-content a {
+    color: var(--text-medium);
+}
+
+.contact-info-item .info-content a:hover {
+    color: var(--primary-orange);
+}
+
+.business-hours {
+    background: var(--bg-light);
+    border-color: var(--border-light);
+}
+
+.business-hours h3 {
+    color: var(--text-dark);
+}
+
+.business-hours h3 i {
+    color: var(--primary-orange);
+}
+
+.hours-item .day {
+    color: var(--text-dark);
+}
+
+.hours-item .time {
+    color: var(--text-medium);
+}
+
+/* Contact Form Section - White Card */
+.contact-form-section {
+    background: var(--bg-white);
+    padding: var(--spacing-3xl);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-light);
+}
+
+.contact-form-section h2 {
+    font-family: var(--font-heading);
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-bold);
+    color: var(--text-dark);
+    margin-bottom: var(--spacing-xl);
+}
+
+.contact-form .form-group {
+    margin-bottom: var(--spacing-lg);
+}
+
+.contact-form label {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--text-dark);
+    margin-bottom: var(--spacing-xs);
+}
+
+.contact-form input,
+.contact-form textarea,
+.contact-form select {
+    width: 100%;
+    padding: 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-family: var(--font-body);
+    transition: var(--transition-all);
+    min-height: 50px;
+    background-color: var(--bg-white);
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus,
+.contact-form select:focus {
+    outline: none;
+    border-color: var(--primary-orange);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+}
+
+.contact-form textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.contact-form button[type="submit"] {
+    width: 100%;
+    padding: 1rem;
+    background-color: var(--primary-orange);
+    color: #FFFFFF;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: var(--transition-all);
+    min-height: 50px;
+}
+
+.contact-form button[type="submit"]:hover {
+    background-color: var(--primary-orange-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-orange);
+}
+
+/* Floating Labels Effect */
+.contact-form .form-group {
+    position: relative;
+}
+
+.contact-form input:focus + label,
+.contact-form textarea:focus + label {
+    color: var(--primary-orange);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .contact-wrapper {
+        grid-template-columns: 1fr;
+        gap: var(--spacing-3xl);
+    }
+}
+
+@media (max-width: 768px) {
+    .contact-header h1 {
+        font-size: var(--text-4xl);
+    }
+    
+    .contact-form-section,
+    .contact-info-section {
+        padding: var(--spacing-xl);
+    }
+}
+

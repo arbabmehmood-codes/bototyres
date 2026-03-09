@@ -1,0 +1,105 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Customer Reviews - The Tyre Experts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'customer_reviews/css/reviews.css' %}">
+<link rel="stylesheet" href="{% static 'customer_reviews/css/reviews-redesign.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="reviews-page">
+    <div class="reviews-header">
+        <h1>Customer Reviews</h1>
+        <p>See what our customers have to say about their experience with us</p>
+    </div>
+
+    {% if reviews %}
+        <div class="reviews-container">
+            {% for review in reviews %}
+            <div class="review-section" data-n="{{ review.id }}">
+                <div class="review-header-section">
+                    <div class="review-header-content">
+                        <h2 class="review-customer-name">{{ review.customer_name }}</h2>
+                        {% if review.title %}
+                            <h3 class="review-title">{{ review.title }}</h3>
+                        {% endif %}
+                        {% if review.description %}
+                            <div class="review-description">
+                                {{ review.description|linebreaks }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Media Gallery - E-commerce Style -->
+                {% if review.media_items.exists %}
+                    <div class="review-media-gallery">
+                        <div class="media-data-list" style="display:none">
+                            {% for media in review.media_items.all %}
+                            {% if media.is_active %}
+                            <div class="media-data" data-id="{{ media.id }}" data-type="{{ media.media_type }}" data-image="{% if media.image %}{{ media.image.url }}{% endif %}" data-video-url="{% if media.video_url %}{{ media.get_embed_url }}{% endif %}" data-video-file="{% if media.video %}{{ media.video.url }}{% endif %}" data-text="{{ media.text|default:''|escape }}"></div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div class="main-media-container">
+                            <button type="button" class="media-nav-btn media-nav-prev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+                            <button type="button" class="media-nav-btn media-nav-next" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+                            {% for media in review.media_items.all %}
+                                {% if media.is_active and forloop.first %}
+                                <div class="main-media-wrapper" data-media-id="{{ media.id }}" data-media-type="{{ media.media_type }}">
+                                    {% if media.media_type == 'image' and media.image %}
+                                        <img src="{{ media.image.url }}" alt="Review image" class="main-media-content">
+                                        {% if media.text %}
+                                            <div class="main-media-text-overlay">
+                                                <p>{{ media.text }}</p>
+                                            </div>
+                                        {% endif %}
+                                    {% elif media.media_type == 'video' %}
+                                        {% if media.video_url %}
+                                            <div class="video-container">
+                                                <iframe 
+                                                    src="{{ media.get_embed_url }}" 
+                                                    frameborder="0" 
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                                    allowfullscreen
+                                                    class="main-media-content video-embed">
+                                                </iframe>
+                                            </div>
+                                        {% elif media.video %}
+                                            <video controls class="main-media-content video-file">
+                                                <source src="{{ media.video.url }}" type="video/mp4">
+                                                Your browser does not support the video tag.
+                                            </video>
+                                        {% endif %}
+                                        {% if media.text %}
+                                            <div class="main-media-text-overlay">
+                                                <p>{{ media.text }}</p>
+                                            </div>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-reviews">
+            <div class="no-reviews-content">
+                <i class="fas fa-comments"></i>
+                <h2>No Reviews Available</h2>
+                <p>Customer reviews will be displayed here once they are added from the admin panel.</p>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'customer_reviews/js/reviews.js' %}"></script>
+{% endblock %}

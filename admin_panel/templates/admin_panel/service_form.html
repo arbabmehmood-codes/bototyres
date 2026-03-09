@@ -1,0 +1,111 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-tools"></i> {{ title }}</h2>
+    <a href="{% url back_url %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="content-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        
+        <h4 class="section-title"><i class="fas fa-info-circle"></i> Service Details</h4>
+        {% for field in form %}
+        <div class="form-group" style="margin-bottom: 20px;">
+            <label for="{{ field.id_for_label }}" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--dark-color);">
+                {{ field.label }}
+                {% if field.field.required %}<span style="color: var(--danger-color);">*</span>{% endif %}
+            </label>
+            {% if field.field.widget.input_type == 'checkbox' %}
+            <div class="form-check">
+                {{ field }}
+                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            </div>
+            {% else %}
+            {{ field }}
+            {% endif %}
+            {% if field.help_text %}<small class="form-text text-muted" style="display: block; margin-top: 5px;">{{ field.help_text }}</small>{% endif %}
+            {% if field.errors %}<div class="alert alert-danger" style="margin-top: 5px; padding: 8px 12px;">{{ field.errors }}</div>{% endif %}
+        </div>
+        {% endfor %}
+
+        <hr style="margin: 30px 0;">
+        <h4 class="section-title"><i class="fas fa-images"></i> Service Images</h4>
+        <p class="text-muted" style="margin-bottom: 20px;">Add images for this service. Images will appear in the slider on the services page.</p>
+        
+        {{ image_formset.management_form }}
+        <div id="image-formset">
+            {% for form in image_formset %}
+            <div class="image-form-item" data-form-index="{{ forloop.counter0 }}">
+                <div class="image-form-card">
+                    <div class="image-form-header">
+                        <span class="image-form-label">Image #{{ forloop.counter }}</span>
+                        {% if image_formset.can_delete %}
+                        <div class="form-check d-inline">
+                            {{ form.DELETE }}
+                            <label class="form-check-label delete-label">Remove this image</label>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="image-form-body">
+                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label>Image</label>
+                                {{ form.image }}
+                                {% if form.instance.image %}<small class="text-muted">Current: {{ form.instance.image.name }}</small>{% endif %}
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label>Order</label>
+                                {{ form.order }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Alt Text (for accessibility)</label>
+                            {{ form.alt_text }}
+                        </div>
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Active</label>
+                        </div>
+                        {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="action-buttons" style="margin-top: 24px;">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Save
+            </button>
+            <a href="{% url back_url %}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+.section-title { margin-bottom: 20px; color: var(--dark-color); }
+.image-form-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 16px; background: #f8fafc; }
+.image-form-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.image-form-label { font-weight: 600; }
+.delete-label { font-size: 13px; color: var(--danger-color); cursor: pointer; }
+.form-row { display: flex; gap: 16px; flex-wrap: wrap; }
+.form-row .form-group { flex: 1; min-width: 200px; }
+.form-control { width: 100%; padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 14px; }
+.form-control:focus { outline: none; border-color: var(--primary-color); }
+.form-check-input { width: 18px; height: 18px; margin-right: 8px; }
+</style>
+{% endblock %}
